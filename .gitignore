@@ -1,0 +1,7 @@
+# Generated printable parts (make parts)
+build/
+
+# Slicer projects and editor backups
+*.3mf.bak
+*.scad~
+.DS_Store

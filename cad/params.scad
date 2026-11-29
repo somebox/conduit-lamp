@@ -34,6 +34,13 @@ bar_w = 30;  // MEASURED flat bar, three strips side by side
 bar_t = 2;   // MEASURED
 
 strip_t = 0.6;  // ESTIMATE strip PCB plus adhesive tape
+led_h   = 0.8;  // ESTIMATE height of an LED above the strip (2835 package)
+
+// Distance from the top of the LEDs to the top edge of the trunking, where
+// the diffuser's inner face sits. Smaller puts the bar higher, closer to the
+// diffuser: brighter and more even across the width, but the single LEDs
+// show more. The stand is built from this.
+led_gap = 15;
 // Width along the outer edge of each outer strip with no LEDs or resistors.
 // The stand's hooks rest on this edge, so they never reach further in.
 strip_edge_free = 1.0;  // ESTIMATE

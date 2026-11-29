@@ -1,11 +1,20 @@
-# Build the printable parts into build/ and the cross-section picture in docs/.
+# Build the printable parts into build/, check that the parts fit, and draw
+# the cross-section picture in docs/.
 OPENSCAD ?= openscad
 STL := $(OPENSCAD) --backend=Manifold --export-format binstl
-TESTS := flat ribs_across ribs_along bumps dome clip
+TYPES := textured bumps curved
+SEG_LEN ?= 200
 
-all: parts docs/cross-section.png
+all: parts check docs/cross-section.png
 
-parts: build/stand.stl build/stand-joint.stl $(TESTS:%=build/diffuser-%.stl)
+# Stands and 60 mm diffuser test segments.
+parts: build/stand.stl build/stand-joint.stl $(TYPES:%=build/test-%.stl)
+
+# Full-length diffuser segments: make segments SEG_LEN=200
+segments: $(TYPES:%=build/segment-%-$(SEG_LEN).stl)
+
+check:
+	OPENSCAD=$(OPENSCAD) scripts/check-fit.sh
 
 build/stand.stl: cad/stand.scad cad/params.scad | build
 	$(STL) -o $@ $<
@@ -13,11 +22,14 @@ build/stand.stl: cad/stand.scad cad/params.scad | build
 build/stand-joint.stl: cad/stand.scad cad/params.scad | build
 	$(STL) -o $@ -D stand_len=24 $<
 
-build/diffuser-%.stl: cad/diffuser-tests.scad cad/params.scad | build
-	$(STL) -o $@ -D 'test="$*"' $<
+build/test-%.stl: cad/diffuser.scad cad/trunking.scad cad/params.scad | build
+	$(STL) -o $@ -D 'type="$*"' $<
 
-docs/cross-section.png: cad/assembly.scad cad/stand.scad cad/diffuser-tests.scad cad/params.scad
-	$(OPENSCAD) -o $@ -D 'diffuser="dome"' --camera=0,20,0,0,0,0,140 \
+build/segment-%-$(SEG_LEN).stl: cad/diffuser.scad cad/trunking.scad cad/params.scad | build
+	$(STL) -o $@ -D 'type="$*"' -D seg_len=$(SEG_LEN) $<
+
+docs/cross-section.png: cad/assembly.scad cad/stand.scad cad/diffuser.scad cad/trunking.scad cad/params.scad
+	$(OPENSCAD) -o $@ -D 'diffuser="curved"' --camera=0,20,0,0,0,0,140 \
 		--projection=o --viewall --autocenter --imgsize=800,640 \
 		--colorscheme=Tomorrow $<
 
@@ -27,4 +39,4 @@ build:
 clean:
 	rm -rf build
 
-.PHONY: all parts clean
+.PHONY: all parts segments check clean

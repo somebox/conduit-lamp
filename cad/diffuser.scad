@@ -1,0 +1,195 @@
+// Diffuser segments that slide into the trunking from one end. Rails under
+// both edges hook under the lid lips, and each segment overlaps the next so
+// no light escapes at the joins. Three types:
+//
+//   textured  Flat plate, printed with its outer face on a textured bed.
+//             Joins with a 45° scarf.
+//   bumps     Flat plate with lens bumps on its inner face (towards the
+//             LEDs), on a hexagonal grid. Joins with a 45° scarf.
+//   curved    Shell that rises dome_h above the trunking, printed standing
+//             on its end. Joins with a stepped lap: a tongue of the inner
+//             half of the shell slides under the next segment.
+//
+// seg_len is the length each segment adds to the lamp; segments line up
+// end to end at that pitch. Short segments (the default 60 mm) are the test
+// pieces: print two of a type and slide them in together to check the join.
+//
+// A code is engraved on the inner face over the left lip, mirrored so it
+// reads from inside: TX textured, BU bumps (with the pitch), CV curved (with
+// the height).
+//
+// openscad -o test-bumps.stl -D 'type="bumps"' cad/diffuser.scad
+// openscad -o segment-curved.stl -D 'type="curved"' -D seg_len=200 cad/diffuser.scad
+
+include <params.scad>
+use <trunking.scad>
+
+type    = "textured";  // textured, bumps or curved
+seg_len = 60;          // length each segment adds to the lamp
+t       = 2;           // plate or shell thickness
+print   = true;        // false: lamp coordinates (for assembly.scad)
+
+// Rails: a leg inside each lip with a hook that catches under it.
+rail_t = 1.2;  // leg and hook thickness
+catch  = 1.0;  // how far the hook reaches under the lip
+
+// Bumps: half-ellipsoids on the inner face. The row spacing is adjusted a
+// little so the pattern repeats exactly at seg_len and runs on across joins.
+bump_p = 4;    // pitch across, also the bump diameter
+bump_h = 1.5;  // height
+
+// Curved shell and its lap joint.
+dome_h  = 10;    // rise of the outer face above the trunking's top edge
+lap     = 5;     // length of the tongue
+lap_fit = 0.15;  // clearance around the tongue
+
+slope = 1;  // scarf: y moves this much per mm of z (1 = 45°)
+joint_gap = 0.1;  // gap between the end faces of neighbouring segments
+
+// --- Lamp coordinates: x across, y along, z = 0 at the trunking's top edge.
+
+a = opening_w / 2;                    // half-width of the lit opening
+rail_depth = lip_depth + fit + rail_t;  // how far the rails reach down
+
+module along_y(y0, y1) {
+    translate([0, y1, 0]) rotate([90, 0, 0]) linear_extrude(y1 - y0) children();
+}
+
+// Both rails, 2D (x, z). Cut from an envelope around each lip, so they
+// follow whatever lip shape trunking.scad describes.
+module rails_profile() {
+    for (s = [0, 1]) mirror([s, 0])
+        difference() {
+            translate([a - fit - rail_t, -rail_depth])
+                square([rail_t + fit + catch, rail_depth]);
+            offset(delta = fit) translate([0, -inner_h]) trunking_profile();
+        }
+}
+
+module plate_profile() {
+    translate([-duct_w / 2, 0]) square([duct_w, t]);
+}
+
+// --- Flat types, joined by a scarf.
+
+// Bump centres across the opening, for a row with or without the half-pitch
+// shift. Bumps stay clear of the rails.
+function bump_xs(shifted) =
+    let (x_lim = a - fit - rail_t - 0.5,
+         cols = floor((2 * x_lim - bump_p / 2) / bump_p))
+    [for (i = [0 : cols - 1])
+        let (x = -x_lim + bump_p / 2 + i * bump_p + (shifted ? bump_p / 2 : 0))
+        if (x + bump_p / 2 <= x_lim) x];
+
+module bump_field(y0, y1) {
+    n = max(1, round(seg_len / (bump_p * sqrt(3))));
+    row = seg_len / (2 * n);  // two rows per repeat, n repeats per segment
+    for (j = [floor(y0 / row) : ceil(y1 / row)], x = bump_xs(abs(j) % 2 == 1))
+        translate([x, j * row, 0])
+            intersection() {
+                scale([bump_p / 2, bump_p / 2, bump_h]) sphere(r = 1, $fn = 24);
+                translate([-bump_p, -bump_p, -bump_h])
+                    cube([2 * bump_p, 2 * bump_p, bump_h]);
+            }
+}
+
+// The space between two parallel 45° planes, seg_len apart along y.
+module scarf_slab(z0, z1) {
+    multmatrix([[1, 0, 0, 0], [0, 1, slope, 0], [0, 0, 1, 0], [0, 0, 0, 1]])
+        translate([-duct_w, 0, z0]) cube([2 * duct_w, seg_len - joint_gap, z1 - z0]);
+}
+
+module flat_segment(kind) {
+    z0 = -rail_depth - bump_h - 1;
+    z1 = t + 1;
+    e = slope * (z1 - z0) + 1;  // run past both ends; the slab trims them
+    intersection() {
+        union() {
+            along_y(-e, seg_len + e) { plate_profile(); rails_profile(); }
+            if (kind == "bumps") bump_field(-e, seg_len + e);
+        }
+        scarf_slab(z0, z1);
+    }
+}
+
+// --- Curved type, joined by a stepped lap.
+
+module ellipse(rx, rz) { scale([rx, rz]) circle(r = 1, $fn = 120); }
+
+module above_edge() { translate([-duct_w, 0]) square([2 * duct_w, dome_h + 1]); }
+
+module shell(r_out, r_in) {
+    // Band between two ellipses r_out and r_in mm in from the outer face.
+    intersection() {
+        difference() {
+            ellipse(a - r_out, dome_h - r_out);
+            ellipse(a - r_in, dome_h - r_in);
+        }
+        above_edge();
+    }
+}
+
+module inner_half() { shell(t / 2, t); }
+
+module curved_profile() {
+    shell(0, t);
+    // Flat sides that rest on the trunking's top edges.
+    for (s = [0, 1]) mirror([s, 0]) translate([a - t, 0]) square([duct_w / 2 - a + t, t]);
+    rails_profile();
+}
+
+module curved_segment() {
+    along_y(0, lap) difference() {
+        curved_profile();
+        offset(delta = lap_fit) inner_half();
+    }
+    along_y(lap, seg_len - joint_gap) curved_profile();
+    // Tongue, under the next segment's start.
+    along_y(seg_len - joint_gap, seg_len + lap - joint_gap) inner_half();
+}
+
+// 2D cross-section through a segment (through a row of bumps), for
+// assembly.scad.
+module diffuser_section(kind = type) {
+    if (kind == "curved") curved_profile();
+    else {
+        plate_profile();
+        rails_profile();
+        if (kind == "bumps")
+            for (x = bump_xs(false)) translate([x, 0]) intersection() {
+                scale([bump_p / 2, bump_h]) circle(r = 1, $fn = 24);
+                translate([-bump_p, -bump_h]) square([2 * bump_p, bump_h]);
+            }
+    }
+}
+
+// --- Label, orientation and output.
+
+function label(kind) =
+    kind == "textured" ? "TX" :
+    kind == "bumps"    ? str("BU", bump_p) :
+    kind == "curved"   ? str("CV", dome_h) : "?";
+
+// For check.scad.
+function diffuser_seg_len() = seg_len;
+
+// One segment in lamp coordinates.
+module segment(kind = type) {
+    difference() {
+        if (kind == "curved") curved_segment();
+        else if (kind == "textured" || kind == "bumps") flat_segment(kind);
+        else assert(false, str("unknown type: ", kind));
+        // On the inner face over the left lip, outside the lit opening.
+        translate([-(duct_w / 2 + a + catch) / 2, lap + 3, -0.01])
+            linear_extrude(0.3) mirror([1, 0]) rotate(90)
+                text(label(kind), size = 2.5, halign = "left", valign = "center",
+                     font = "Liberation Sans:style=Bold");
+    }
+}
+
+if (!print)
+    segment();
+else if (type == "curved")
+    rotate([90, 0, 0]) segment();          // standing on its end
+else
+    translate([0, 0, t]) rotate([180, 0, 0]) segment();  // outer face down

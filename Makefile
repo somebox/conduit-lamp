@@ -7,7 +7,7 @@ SEG_LEN ?= 200
 
 all: parts check docs/cross-section.png
 
-# Stands, 60 mm diffuser test segments and the fit test slices.
+# Stands, 50 mm diffuser test segments and the fit test slices.
 parts: build/stand.stl build/stand-joint.stl $(TYPES:%=build/test-%.stl) build/fit-test.stl
 
 # Full-length diffuser segments: make segments SEG_LEN=200

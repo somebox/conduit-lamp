@@ -2,8 +2,8 @@
 // from one end. A leg along each edge goes into the groove in the lip, up
 // against its outer side, and a ridge on the inner edge of the leg's tip
 // snaps in under the inner prong's bulge; the trunking's outer prong springs
-// out to let it past. Each segment overlaps the next so no light escapes at
-// the joins. Three types:
+// out to let it past, helped by a taper on the leg's outer face. Each segment
+// overlaps the next so no light escapes at the joins. Three types:
 //
 //   textured  Flat plate, printed with its outer face on a textured bed.
 //             Joins with a 45° scarf.
@@ -14,7 +14,7 @@
 //             half of the shell slides under the next segment.
 //
 // seg_len is the length each segment adds to the lamp; segments line up
-// end to end at that pitch. Short segments (the default 60 mm) are the test
+// end to end at that pitch. Short segments (the default 50 mm) are the test
 // pieces: print two of a type and slide them in together to check the join.
 //
 // A code is engraved on the inner face over the left inner prong, mirrored
@@ -28,13 +28,14 @@ include <params.scad>
 use <trunking.scad>
 
 type    = "textured";  // textured, bumps or curved
-seg_len = 60;          // length each segment adds to the lamp
+seg_len = 50;          // length each segment adds to the lamp
 t       = 2;           // plate or shell thickness
 print   = true;        // false: lamp coordinates (for assembly.scad)
 
 // Legs in the lip grooves (shape in params.scad).
-leg_t   = 2.6;   // leg thickness; the groove's neck is 3.3 mm
-catch   = 0.3;   // how far the ridge reaches past the neck, before leg_fit
+leg_t   = 2.4;   // leg thickness at the neck; the groove's neck is 3.3 mm
+taper   = 0.4;   // the outer face slopes in by this much from the neck to the tip
+catch   = 0.15;  // how far the ridge reaches past the neck, before leg_fit
 leg_fit = 0.1;   // clearance between the ridge and the groove, and under the leg
 
 // Bumps: half-ellipsoids on the inner face. The row spacing is adjusted a
@@ -60,16 +61,21 @@ module along_y(y0, y1) {
 }
 
 // Both legs, 2D (x, z). The outer face rests against the outer prong at the
-// neck. The ridge runs from below the bulge out to its tip, then slopes back
-// to the bottom of the leg as a lead-in; it is trimmed to stay leg_fit clear
-// of the groove, so it follows the lip shape in params.scad.
+// neck, and below the neck slopes in by taper towards the tip: while the
+// ridge passes the bulge, the part of the leg level with the outer prong is
+// that much narrower, so the prong bends less. The ridge runs from below the
+// bulge out to its tip, then slopes back to the bottom of the leg as a
+// lead-in; it is trimmed to stay leg_fit clear of the groove, so it follows
+// the lip shape in params.scad. leg_t only sets how stiff the leg is: the
+// snap depends on catch and taper.
 module legs_profile() {
     u_out  = -groove_neck;           // outer face
     u_in   = u_out - leg_t;          // inner face
     u_tip  = -groove_in - catch;     // tip of the ridge
     v_tip  = -(groove_floor - 1);    // height of the tip, in the widening under the bulge
     for (s = [0, 1]) mirror([s, 0]) translate([duct_w / 2, 0]) {
-        translate([u_in, -leg_depth]) square([leg_t, leg_depth + t / 2]);
+        polygon([[u_out, t / 2], [u_out, -neck_depth], [u_out - taper, -leg_depth],
+                 [u_in, -leg_depth], [u_in, t / 2]]);
         difference() {
             polygon([[u_in + 0.01, -(neck_depth + leg_fit)], [u_tip, v_tip],
                      [u_in + 0.01, -leg_depth]]);

@@ -4,9 +4,11 @@ A long lamp made from white PVC cable trunking, with three 12 V dual-white
 LED strips on an aluminium bar, a 3D-printed diffuser and an ESPHome
 controller.
 
-Status: design. A first fit test was printed; the stand and the diffuser
-legs were reworked after it to the trunking's real lip and floor-rib shapes,
-traced from a photo (see [Fit](#fit)). That rework is not yet printed.
+Status: design. The second fit test, with the trunking's lip and floor-rib
+shapes traced from a photo (see [Fit](#fit)), fits well, except that the
+diffuser legs were too tight to snap in and had to slide in from the end.
+The legs were then made thinner, with a smaller ridge and a taper on the
+outer face; that change is not yet printed.
 
 ![Cross-section: trunking, stand with the bar raised, curved diffuser](docs/cross-section.png)
 
@@ -43,7 +45,7 @@ make segments SEG_LEN=200    # full-length diffuser segments
 |------|------------|
 | `build/stand.stl` | Stand, 10 mm long. |
 | `build/stand-joint.stl` | Stand, 24 mm long, for where two bars meet. |
-| `build/test-<type>.stl` | 60 mm diffuser segment of each type, for tests. |
+| `build/test-<type>.stl` | 50 mm diffuser segment of each type, for tests. |
 | `build/segment-<type>-<len>.stl` | Full-length diffuser segment. |
 | `build/fit-test.stl` | Short slices of the stand and of both diffuser shapes, for checking the fit (see [Fit](#fit)). |
 
@@ -93,6 +95,9 @@ cut piece of trunking:
   grooves and the ridges on their tips snap in under the inner prongs'
   bulges. It should then not pull out, and should slide along.
 
+After that, print the full stand (`build/stand.stl`) and 50 mm test
+segments (`build/test-<type>.stl`); two segments of a type check the join.
+
 The settings to adjust, at the top of each file:
 
 | Too loose or too tight | Setting |
@@ -100,8 +105,8 @@ The settings to adjust, at the top of each file:
 | Stand on the rib | `rib_fit` in `stand.scad` (0.3), and `rib_bump` (0.2): how far the bumps reach under the head |
 | Stand between the walls | `side_gap` and `crush` in `stand.scad` |
 | Bar in the stand | `bar_fit` in `stand.scad` (0.1) |
-| Diffuser legs in the grooves | `leg_t` in `diffuser.scad` (2.6): the leg's thickness |
-| Diffuser not holding | `catch` in `diffuser.scad` (0.3): how far the ridge reaches past the neck |
+| Diffuser too stiff to snap in | `catch` in `diffuser.scad` (0.15) down, or `taper` (0.4) up |
+| Diffuser not holding | `catch` up: how far the ridge reaches past the neck |
 
 If a whole shape is off, measure it and correct its points in
 `cad/params.scad`. Print the slice again; `-D 'part="stand"'`, `"curved"`
@@ -134,7 +139,7 @@ The diffuser is made of segments that snap onto the lips like the lid, or
 slide in from one end. A leg along each edge goes into the groove in the
 lip, against its outer side, and a ridge on the inner edge of the leg's tip
 snaps in under the inner prong's bulge; the outer prong springs out to let
-it past. Each segment overlaps the next so no
+it past, helped by a taper on the leg's outer face. Each segment overlaps the next so no
 light escapes at the joins:
 
 | Type | `type=` | Printed | Join |

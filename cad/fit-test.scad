@@ -14,7 +14,7 @@
 //
 // The dimensions that decide the fit come from params.scad (the trunking's
 // shape, led_gap) and from the settings at the top of stand.scad (bar_fit,
-// rib_fit, rib_bump, side_gap, crush) and diffuser.scad (leg_t, catch). -D on this
+// rib_fit, rib_bump, side_gap, crush) and diffuser.scad (catch, taper). -D on this
 // file doesn't reach the parts it draws; to try another stand height, run
 // stand.scad itself:
 //   openscad -o fit-stand-10.stl -D stand_len=5 -D led_gap=10 cad/stand.scad

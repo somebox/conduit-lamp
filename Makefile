@@ -7,8 +7,8 @@ SEG_LEN ?= 200
 
 all: parts check docs/cross-section.png
 
-# Stands and 60 mm diffuser test segments.
-parts: build/stand.stl build/stand-joint.stl $(TYPES:%=build/test-%.stl)
+# Stands, 60 mm diffuser test segments and the fit test slices.
+parts: build/stand.stl build/stand-joint.stl $(TYPES:%=build/test-%.stl) build/fit-test.stl
 
 # Full-length diffuser segments: make segments SEG_LEN=200
 segments: $(TYPES:%=build/segment-%-$(SEG_LEN).stl)
@@ -24,6 +24,9 @@ build/stand-joint.stl: cad/stand.scad cad/params.scad | build
 
 build/test-%.stl: cad/diffuser.scad cad/trunking.scad cad/params.scad | build
 	$(STL) -o $@ -D 'type="$*"' $<
+
+build/fit-test.stl: cad/fit-test.scad cad/stand.scad cad/diffuser.scad cad/trunking.scad cad/params.scad | build
+	$(STL) -o $@ $<
 
 build/segment-%-$(SEG_LEN).stl: cad/diffuser.scad cad/trunking.scad cad/params.scad | build
 	$(STL) -o $@ -D 'type="$*"' -D seg_len=$(SEG_LEN) $<

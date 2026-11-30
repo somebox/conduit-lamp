@@ -6,11 +6,14 @@ see README.md for the parts and the design.
 ## Layout
 
 - `cad/params.scad`: dimensions shared by all parts. Each value is marked
-  MEASURED or ESTIMATE; keep those marks current when a value changes.
-- `cad/trunking.scad`: the trunking's cross-section, including the lid
-  lips that the diffuser rails are cut from.
+  MEASURED, PHOTO or ESTIMATE; keep those marks current when a value
+  changes.
+- `cad/trunking.scad`: the trunking's cross-section, drawn from the lip and
+  rib points in `params.scad` (traced from a photo). The diffuser legs and
+  the stand's T-slot are cut from these shapes.
 - `cad/stand.scad`, `cad/diffuser.scad`: printable parts. Settings for one
   part sit at the top of its file.
+- `cad/fit-test.scad`: short slices of both parts, for checking the fit.
 - `cad/assembly.scad`: cross-section of the whole lamp, for checking fits.
   Not printable.
 - `cad/check.scad` and `scripts/check-fit.sh`: fit checks, run by

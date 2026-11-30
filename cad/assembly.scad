@@ -1,6 +1,5 @@
 // Cross-section of the whole lamp, to check that the parts fit together.
-// Not a printable part. The trunking's lips are plain blocks from the
-// estimates in params.scad; their real shape is still to be measured.
+// Not a printable part.
 //
 // openscad -o docs/cross-section.png -D 'diffuser="curved"' cad/assembly.scad
 

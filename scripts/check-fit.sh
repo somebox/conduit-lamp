@@ -8,7 +8,7 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 failed=0
 for kind in textured bumps curved; do
-  for check in joint rails stand; do
+  for check in joint legs stand; do
     ext=svg; [ "$check" = joint ] && ext=stl
     log=$("$openscad" --backend=Manifold -o "$tmp/out.$ext" \
       -D "check=\"$check\"" -D "kind=\"$kind\"" cad/check.scad 2>&1 || true)

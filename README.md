@@ -4,9 +4,9 @@ A long lamp made from white PVC cable trunking, with three 12 V dual-white
 LED strips on an aluminium bar, a 3D-printed diffuser and an ESPHome
 controller.
 
-Status: design. The stand and the diffuser segments are modelled but not
-yet printed, and some trunking dimensions are still estimates (see
-[Measure first](#measure-first)).
+Status: design. A first fit test was printed; the stand and the diffuser
+legs were reworked after it to the trunking's real lip and floor-rib shapes,
+traced from a photo (see [Fit](#fit)). That rework is not yet printed.
 
 ![Cross-section: trunking, stand with the bar raised, curved diffuser](docs/cross-section.png)
 
@@ -34,7 +34,7 @@ Needs an OpenSCAD release with the Manifold backend (tested with
 
 ```bash
 make                         # parts, fit checks and docs/cross-section.png
-make parts                   # stands and 60 mm diffuser test segments
+make parts                   # stands, diffuser test segments, fit test
 make check                   # fit checks only
 make segments SEG_LEN=200    # full-length diffuser segments
 ```
@@ -45,6 +45,7 @@ make segments SEG_LEN=200    # full-length diffuser segments
 | `build/stand-joint.stl` | Stand, 24 mm long, for where two bars meet. |
 | `build/test-<type>.stl` | 60 mm diffuser segment of each type, for tests. |
 | `build/segment-<type>-<len>.stl` | Full-length diffuser segment. |
+| `build/fit-test.stl` | Short slices of the stand and of both diffuser shapes, for checking the fit (see [Fit](#fit)). |
 
 All dimensions shared between parts are in [cad/params.scad](cad/params.scad),
 and the trunking's cross-section is in [cad/trunking.scad](cad/trunking.scad).
@@ -58,35 +59,63 @@ openscad -o build/test-bumps-3.stl -D 'type="bumps"' -D bump_p=3 cad/diffuser.sc
 
 `make check` runs [cad/check.scad](cad/check.scad) through
 [scripts/check-fit.sh](scripts/check-fit.sh). For each diffuser type it
-checks that two neighbouring segments don't overlap, that the rails clear
+checks that two neighbouring segments don't overlap, that the legs clear
 the trunking's lips, and that the stand and bar clear the diffuser and the
 floor. It checks the model, so it is only as right as the measurements.
 
-## Measure first
+## Fit
 
-These values are estimates. Measure them on a cut piece of trunking before
-printing anything that has to fit:
+The trunking's shape is in [cad/params.scad](cad/params.scad). The outside
+(60 × 40 mm) is measured. The wall thickness, the lips and the T-shaped rib
+on the floor were traced from a photo of the cut end, straightened to that
+outline, and are marked PHOTO: expect them to be off by up to about
+0.3 mm. `floor_t`, `strip_t`, `led_h` and `strip_edge_free` are still
+estimates.
 
-- In `cad/params.scad`: `wall_t` and `floor_t` (wall and floor thickness);
-  `floor_rib_w` and `floor_rib_h` (the rib down the middle of the floor, 0
-  if there is none); `strip_t` (strip thickness including its tape); `led_h`;
-  `strip_edge_free` (the edge of each outer strip with no LEDs or resistors
-  on it, where the stand's hooks rest).
-- In `cad/trunking.scad`: the shape of the lid lips. `lip_profile()` draws
-  each lip as a block `lip_in` wide and `lip_depth` deep; replace it with
-  the measured shape. The diffuser rails are cut from this shape, so they
-  follow it.
+- Each lip is a groove that opens upwards between an inner and an outer
+  prong. It is narrowest near the top, 3.3 mm (measured), between a bulge
+  on the inner prong and the outer prong leaning in, and widens below. The
+  opening between the inner prongs is about 39 mm.
+- The rib down the middle of the floor is a T: a stem about 1.5 mm wide and
+  a head about 4.7 mm wide, 5.2 mm tall in all.
 
-A flatbed scan of the cut end at 600 dpi, next to a ruler, gives the shape
-of the lips; check the numbers with calipers.
+Print `build/fit-test.stl` ([cad/fit-test.scad](cad/fit-test.scad)) before
+anything long: 5 mm of the stand and 10 mm of the curved and the flat
+diffuser, on one plate, each printed the same way up as the real part. In a
+cut piece of trunking:
+
+- Press the stand slice down onto the rib. The slot's walls should spring
+  apart and two small bumps click in under the rib's head. It should then
+  sit flat, not lift or rock, and slide along the rib.
+- Slide the bar through the stand with a strip offcut on it. It should be
+  snug, with the hooks on the strip's edge, clear of the LEDs.
+- Press each diffuser slice down onto the lips. The legs go into the
+  grooves and the ridges on their tips snap in under the inner prongs'
+  bulges. It should then not pull out, and should slide along.
+
+The settings to adjust, at the top of each file:
+
+| Too loose or too tight | Setting |
+|------------------------|---------|
+| Stand on the rib | `rib_fit` in `stand.scad` (0.3), and `rib_bump` (0.2): how far the bumps reach under the head |
+| Stand between the walls | `side_gap` and `crush` in `stand.scad` |
+| Bar in the stand | `bar_fit` in `stand.scad` (0.1) |
+| Diffuser legs in the grooves | `leg_t` in `diffuser.scad` (2.6): the leg's thickness |
+| Diffuser not holding | `catch` in `diffuser.scad` (0.3): how far the ridge reaches past the neck |
+
+If a whole shape is off, measure it and correct its points in
+`cad/params.scad`. Print the slice again; `-D 'part="stand"'`, `"curved"`
+or `"flat"` prints one.
 
 ## Stand
 
-The base presses between the side walls, with a crush rib on each side to
-take up the tolerance, and has a notch for the floor rib. Two columns carry
-a bridge that the bar rests on, and hooks over the outer edges of the outer
-strips hold it down. The bar slides through. Wires can run through the
-window under the bridge or beside the columns.
+A slot under the base snaps onto the T-shaped rib on the floor and holds
+the stand down: its walls are fingers, freed by slits, that spring apart
+over the rib's head until two small bumps click in under it. The base reaches across to the side walls, with a small crush
+rib on each side, so it cannot rock. Two columns carry a bridge that the bar
+rests on, and hooks over the outer edges of the outer strips hold it down.
+The bar slides through. Wires can run through the window under the bridge
+or beside the columns.
 
 The bar height comes from `led_gap` in `cad/params.scad`: the distance from
 the top of the LEDs to the diffuser's inner face. It is 15 mm by default.
@@ -94,16 +123,19 @@ A smaller gap is brighter and blends the three strips more, but shows the
 single LEDs more. Printing stands for 10, 15 and 20 mm and trying each with
 the diffuser test segments is the quickest way to choose.
 
-Intended assembly, not yet tried: slide the stands onto the bar every 25 to
-30 cm, then put the bar and stands into the trunking from the open side,
-tilted, with one edge under a lip first, and press the other side down.
-Print one stand first and check that it passes the lips this way and holds.
+The base is wider than the opening between the lips, so in the long
+trunking the stands go in from one end. Intended assembly, not yet tried: slide the stands
+onto the bar every 25 to 30 cm, then slide the bar and stands into the
+trunking from one end, along the rib.
 
 ## Diffuser
 
-The diffuser is made of segments that slide into the trunking from one
-end. A rail under each edge reaches down inside the lid lip and hooks under
-it. Each segment overlaps the next so no light escapes at the joins:
+The diffuser is made of segments that snap onto the lips like the lid, or
+slide in from one end. A leg along each edge goes into the groove in the
+lip, against its outer side, and a ridge on the inner edge of the leg's tip
+snaps in under the inner prong's bulge; the outer prong springs out to let
+it past. Each segment overlaps the next so no
+light escapes at the joins:
 
 | Type | `type=` | Printed | Join |
 |------|---------|---------|------|
@@ -127,8 +159,8 @@ mm (a curved segment is then 205 mm tall with its tongue). The ends of the
 first and last segments sit under the end caps. A flat diffuser sits 2 mm
 above the trunking's top edge; check that the OBO cap still fits over it.
 
-A code is engraved on the inner face over the left lip, mirrored so it
-reads from inside: TX textured, BU bumps (with the pitch), CV curved (with
+A code is engraved on the inner face over the left inner prong, which
+shades it, mirrored so it reads from inside: TX textured, BU bumps (with the pitch), CV curved (with
 the height).
 
 To test: print two test segments of a type, slide them into a short cut

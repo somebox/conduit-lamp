@@ -9,7 +9,7 @@ use <trunking.scad>
 use <stand.scad>
 use <diffuser.scad>
 
-check = "joint";     // joint, rails or stand
+check = "joint";     // joint, legs or stand
 kind  = "textured";  // diffuser type: textured, bumps or curved
 
 if (check == "joint") {
@@ -18,8 +18,8 @@ if (check == "joint") {
         segment(kind);
         translate([0, diffuser_seg_len(), 0]) segment(kind);
     }
-} else if (check == "rails") {
-    // The diffuser against the trunking and its lips.
+} else if (check == "legs") {
+    // The diffuser and its legs against the trunking and its lips.
     intersection() {
         trunking_profile();
         translate([0, inner_h]) diffuser_section(kind);

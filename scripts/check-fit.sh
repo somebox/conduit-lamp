@@ -7,7 +7,7 @@ openscad=${OPENSCAD:-openscad}
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 failed=0
-for kind in textured bumps curved; do
+for kind in textured prisms curved; do
   for check in joint legs stand; do
     ext=svg; [ "$check" = joint ] && ext=stl
     log=$("$openscad" --backend=Manifold -o "$tmp/out.$ext" \

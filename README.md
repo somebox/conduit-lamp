@@ -4,11 +4,19 @@ A long lamp made from white PVC cable trunking, with three 12 V dual-white
 LED strips on an aluminium bar, a 3D-printed diffuser and an ESPHome
 controller.
 
-Status: design. The second fit test, with the trunking's lip and floor-rib
-shapes traced from a photo (see [Fit](#fit)), fits well, except that the
-diffuser legs were too tight to snap in and had to slide in from the end.
-The legs were then made thinner, with a smaller ridge and a taper on the
-outer face; that change is not yet printed.
+Status: design. The stand fits, with the trunking's lip and floor-rib
+shapes traced from a photo (see [Fit](#fit)). The diffuser legs have been
+too tight to snap in (second fit test), then too loose to hold (50 mm test
+segments). Set halfway between, with a slightly bigger ridge and the
+diffuser 0.4 mm narrower because the trunking's walls lean in a little at
+the top, the flat segments came out too tight and the curved one too loose.
+With its own taper on the legs and the legs 0.1 mm wider than the lips on
+each side, so the walls press back on them, the curved and the new prisms
+type both fit. Since then, not yet printed: the legs 1 mm further apart
+(`spread` 0.6 mm each side), the plate and shell 1.2 mm thick instead of 2
+for more light, the ridge on each leg reaching 0.1 mm further under the
+bulge, and the prisms type with smaller ridges on its inner face and a flat
+front.
 
 ![Cross-section: trunking, stand with the bar raised, curved diffuser](docs/cross-section.png)
 
@@ -56,7 +64,7 @@ command line:
 
 ```bash
 openscad -o build/stand-gap10.stl -D led_gap=10 cad/stand.scad
-openscad -o build/test-bumps-3.stl -D 'type="bumps"' -D bump_p=3 cad/diffuser.scad
+openscad -o build/test-prisms-2.stl -D 'type="prisms"' -D prism_p=2 cad/diffuser.scad
 ```
 
 `make check` runs [cad/check.scad](cad/check.scad) through
@@ -71,13 +79,18 @@ The trunking's shape is in [cad/params.scad](cad/params.scad). The outside
 (60 × 40 mm) is measured. The wall thickness, the lips and the T-shaped rib
 on the floor were traced from a photo of the cut end, straightened to that
 outline, and are marked PHOTO: expect them to be off by up to about
-0.3 mm. `floor_t`, `strip_t`, `led_h` and `strip_edge_free` are still
-estimates.
+0.3 mm. `floor_t`, `strip_t`, `led_h`, `strip_edge_free` and `lip_lean`
+are still estimates.
 
 - Each lip is a groove that opens upwards between an inner and an outer
   prong. It is narrowest near the top, 3.3 mm (measured), between a bulge
   on the inner prong and the outer prong leaning in, and widens below. The
   opening between the inner prongs is about 39 mm.
+- The side walls lean in a little towards the top, so the lips sit closer
+  together than the 60 mm at the floor: `lip_lean` (0.2 mm each side). The
+  diffuser's legs sit `spread` (0.6 mm) further out than the lips on each
+  side, so the walls bend out a little and press back on them. At 0.1 mm
+  both the curved and the prisms type fit.
 - The rib down the middle of the floor is a T: a stem about 1.5 mm wide and
   a head about 4.7 mm wide, 5.2 mm tall in all.
 
@@ -105,8 +118,10 @@ The settings to adjust, at the top of each file:
 | Stand on the rib | `rib_fit` in `stand.scad` (0.3), and `rib_bump` (0.2): how far the bumps reach under the head |
 | Stand between the walls | `side_gap` and `crush` in `stand.scad` |
 | Bar in the stand | `bar_fit` in `stand.scad` (0.1) |
-| Diffuser too stiff to snap in | `catch` in `diffuser.scad` (0.15) down, or `taper` (0.4) up |
-| Diffuser not holding | `catch` up: how far the ridge reaches past the neck |
+| Diffuser too stiff to snap in | `taper_flat` (0.3) or `taper_curved` (0.1) in `diffuser.scad` up, or `catch` (0.33, both types) down |
+| Diffuser not holding | `taper_flat` or `taper_curved` down. `catch`, how far the ridge reaches in past the bulge, already fills the hollow under it in the traced shape, to within `leg_fit` (0.02) |
+| Diffuser too wide or narrow for the lips | `spread` in `diffuser.scad` (0.6; 0.1 fitted): how far each leg sits outside its lip |
+| Lips measured in a different place | `lip_lean` in `params.scad` (0.2): how far each lip sits in, without a diffuser |
 
 If a whole shape is off, measure it and correct its points in
 `cad/params.scad`. Print the slice again; `-D 'part="stand"'`, `"curved"`
@@ -139,38 +154,72 @@ The diffuser is made of segments that snap onto the lips like the lid, or
 slide in from one end. A leg along each edge goes into the groove in the
 lip, against its outer side, and a ridge on the inner edge of the leg's tip
 snaps in under the inner prong's bulge; the outer prong springs out to let
-it past, helped by a taper on the leg's outer face. Each segment overlaps the next so no
-light escapes at the joins:
+it past, helped by a taper on the leg's outer face. The curved type has
+less taper than the flat ones, as its shell gives more than a flat plate.
+The legs sit a little wider apart than the lips, so the walls press back on
+them. Each segment overlaps the next so no light escapes at the joins:
 
 | Type | `type=` | Printed | Join |
 |------|---------|---------|------|
 | Flat, textured | `textured` | Flat, outer face on a textured bed | 45° scarf |
-| Flat, lens bumps | `bumps` | Flat; bumps on the inner face, towards the LEDs | 45° scarf |
+| Flat, prisms | `prisms` | Standing on its end, so the ridges come out sharp | Stepped lap |
 | Curved | `curved` | Standing on its end, so the curve comes out smooth | Stepped lap |
 
 - The scarf cuts the end of a flat segment at 45° through its thickness,
   so there is no straight path for light through the join. Both ends print
   without support.
-- On the curved segment, a tongue made of the inner half of the shell runs
-  5 mm past the end and slides under the start of the next segment.
-- The bump pattern repeats exactly at the segment length, so it runs on
-  across the joins. The bumps' row spacing is adjusted slightly for this.
+- On the prisms and curved segments, a tongue made of the inner part of
+  the plate or shell (with the ridges, if they are inside) runs 5 mm past
+  the end and slides under the start of the next segment. The tongue and
+  the plate left over its slot are the same thickness.
+- The textured type spreads the light. The prisms type has 90° ridges along
+  the lamp, on its inner face by default (`prism_face`, 2 mm apart with
+  `prism_p`, over the lit opening) so the front is flat. There they bend
+  the light on its way in: light coming straight up leaves at about ±24°
+  across the lamp, which blurs the LED rows. On the outer face (the first
+  prisms test, 3 mm apart) they reflect light that arrives steeply back
+  into the trunking, where the white walls send it round again, as the
+  prism film in an LCD backlight does. Printed ridges have rounded tips, so
+  expect less than film does. Which gives the better light is not yet
+  tested.
 - Neighbouring segments leave a 0.1 mm gap at their end faces
   (`joint_gap`) and 0.15 mm around the tongue (`lap_fit`).
 
-`seg_len` is the length each segment adds to the lamp. The tests are 60
+`seg_len` is the length each segment adds to the lamp. The tests are 50
 mm; for the lamp, pick the longest that fits the printer, for example 200
-mm (a curved segment is then 205 mm tall with its tongue). The ends of the
-first and last segments sit under the end caps. A flat diffuser sits 2 mm
-above the trunking's top edge; check that the OBO cap still fits over it.
+mm (a prisms or curved segment is then 205 mm tall with its tongue). The
+ends of the first and last segments sit under the end caps. A flat
+diffuser rises 1.2 mm above the trunking's top edge (2.7 mm with prisms on
+the outer face); check that the OBO cap still fits over it.
 
 A code is engraved on the inner face over the left inner prong, which
-shades it, mirrored so it reads from inside: TX textured, BU bumps (with the pitch), CV curved (with
-the height).
+shades it, mirrored so it reads from inside: TX textured, PR prisms (with
+the pitch), CV curved (with the height).
 
 To test: print two test segments of a type, slide them into a short cut
 piece of trunking, and light them from a strip offcut on a scrap of bar at
 the stand height.
+
+### Printing the diffuser
+
+Printed in PrusaSlicer on a Prusa CORE One with a 0.4 mm high-flow nozzle,
+in Purefil Transparent PLA. The presets are "0.25mm transparent pla -
+classic walls" and "foz Purefil Transparent PLA @COREONE HF0.4".
+
+- Walls: classic perimeter generator, with external and inner perimeters
+  0.6 mm wide, so the 1.2 mm plate or shell is two lines, one per face.
+  Arachne prints about the same lines but changes their width slightly
+  every few points, which splits them into many short moves and stops arc
+  fitting: a 200 mm curved segment came to 2.5 MB of binary G-code with
+  Arachne and 0.29 MB with classic walls, at the same print time.
+- 0.25 mm layers, arc fitting on, no infill.
+- First layers: Purefil Transparent PLA needs the first layer at 220 °C and
+  20% speed, then back up to full speed over the next three layers. The
+  filament preset sets the temperature and starts at 20% (`M220 S20`); its
+  notes carry the word SLOW_FIRST_LAYERS, and the printer preset's After
+  layer change G-code then sets 50, 75 and 100% on layers 2, 3 and 4. The
+  first-layer speeds in the print settings don't do this: they leave
+  first-layer infill at its own speed (100 mm/s).
 
 ## Still open
 

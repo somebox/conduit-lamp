@@ -8,15 +8,15 @@
 //           strip offcut in its slot.
 //   curved  A slice of the curved diffuser, standing on its end. Checks the
 //           legs snapping into the lip grooves, as the curved type prints them.
-//   flat    A slice of a flat diffuser, face down. Checks the legs the way
-//           the flat types print them. Bumps are left off; they don't touch
-//           the trunking.
+//   flat    A slice of the textured diffuser, face down. Checks the legs
+//           the way that type prints them. The prisms type prints on its
+//           end, like the curved one.
 //
 // The dimensions that decide the fit come from params.scad (the trunking's
 // shape, led_gap) and from the settings at the top of stand.scad (bar_fit,
-// rib_fit, rib_bump, side_gap, crush) and diffuser.scad (catch, taper). -D on this
-// file doesn't reach the parts it draws; to try another stand height, run
-// stand.scad itself:
+// rib_fit, rib_bump, side_gap, crush) and diffuser.scad (catch, taper_flat,
+// taper_curved, spread). -D on this file doesn't reach the parts it draws;
+// to try another stand height, run stand.scad itself:
 //   openscad -o fit-stand-10.stl -D stand_len=5 -D led_gap=10 cad/stand.scad
 //
 // openscad -o fit-test.stl cad/fit-test.scad

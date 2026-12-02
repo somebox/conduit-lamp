@@ -8,7 +8,7 @@ use <trunking.scad>
 use <stand.scad>
 use <diffuser.scad>
 
-diffuser = "curved";  // textured, bumps or curved
+diffuser = "curved";  // textured, prisms or curved
 
 module strips() {
     z = stand_bar_z() + bar_t;
@@ -20,7 +20,7 @@ module strips() {
     }
 }
 
-color("whitesmoke") trunking_profile();
+color("whitesmoke") trunking_profile(diffuser_spread());
 color("tomato", 0.8) stand_profile();
 color("silver") translate([-bar_w / 2, stand_bar_z()]) square([bar_w, bar_t]);
 strips();

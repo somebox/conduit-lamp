@@ -2,7 +2,7 @@
 // check draws nothing and OpenSCAD reports an empty top-level object.
 // scripts/check-fit.sh (make check) runs them all.
 //
-// openscad -o /tmp/x.stl -D 'check="joint"' -D 'kind="bumps"' cad/check.scad
+// openscad -o /tmp/x.stl -D 'check="joint"' -D 'kind="prisms"' cad/check.scad
 
 include <params.scad>
 use <trunking.scad>
@@ -10,7 +10,7 @@ use <stand.scad>
 use <diffuser.scad>
 
 check = "joint";     // joint, legs or stand
-kind  = "textured";  // diffuser type: textured, bumps or curved
+kind  = "textured";  // diffuser type: textured, prisms or curved
 
 if (check == "joint") {
     // A segment against the next one along the lamp.
@@ -19,9 +19,10 @@ if (check == "joint") {
         translate([0, diffuser_seg_len(), 0]) segment(kind);
     }
 } else if (check == "legs") {
-    // The diffuser and its legs against the trunking and its lips.
+    // The diffuser and its legs against the trunking and its lips, as the
+    // lips sit with the diffuser in: spread out a little by its legs.
     intersection() {
-        trunking_profile();
+        trunking_profile(diffuser_spread());
         translate([0, inner_h]) diffuser_section(kind);
     }
 } else if (check == "stand") {

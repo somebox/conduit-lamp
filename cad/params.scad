@@ -49,8 +49,18 @@ groove_neck  = 4.18;  // outer face to the outer prong, at the neck
                       // (so the neck is 3.3 mm wide: MEASURED)
 neck_depth   = 3.0;   // top edge down to the inner prong's bulge
 groove_floor = 5.45;  // top edge down to the groove floor
+bulge_hollow = 4.75;  // top edge down to the deepest point of the hollow
+                      // under the bulge (7.83 from the outer face)
 
-opening_w = duct_w - 2 * lip_reach;  // lit opening between the inner prongs
+// The side walls lean in a little towards the top, so the lips sit closer
+// together than the outside width at the floor. The diffuser is made to fit
+// the lips where they sit, plus spread (diffuser.scad) on each side so the
+// walls press back on it. ESTIMATE: measure across the lips' outer faces at
+// the top, without a diffuser, to set it.
+lip_lean = 0.2;                       // each lip, further in than duct_w / 2
+lip_x    = duct_w / 2 - lip_lean;     // middle to the outer face of each lip
+
+opening_w = 2 * (lip_x - lip_reach);  // lit opening between the inner prongs
 
 // The T-shaped rib down the middle of the floor, made for a divider to clip
 // onto. Points (x, y) with y up from the floor. The floor seems to rise a

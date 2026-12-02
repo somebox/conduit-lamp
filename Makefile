@@ -2,7 +2,7 @@
 # the cross-section picture in docs/.
 OPENSCAD ?= openscad
 STL := $(OPENSCAD) --backend=Manifold --export-format binstl
-TYPES := textured bumps curved
+TYPES := textured prisms curved
 SEG_LEN ?= 200
 
 all: parts check docs/cross-section.png

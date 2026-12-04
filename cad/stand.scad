@@ -77,6 +77,22 @@ module t_slot() {
         translate([slot_hw + finger_t, -1]) square([slit_w, slit_top + 1]);
 }
 
+// Boss over the slot, chamfered at the top (right half).
+module boss_half() {
+    polygon([
+        [0, 0], [boss_w / 2, 0], [boss_w / 2, boss_h - 1], [boss_w / 2 - 1, boss_h], [0, boss_h]
+    ]);
+}
+
+// The boss and its slot on their own, for other parts that clip onto the
+// rib (end_cap.scad).
+module rib_clip_profile() {
+    difference() {
+        union() { boss_half(); mirror([1, 0]) boss_half(); }
+        t_slot();
+    }
+}
+
 module half_profile() {
     // Base, chamfered on the top outer corner, and a little on the bottom
     // one in case the wall meets the floor in a fillet.
@@ -91,10 +107,7 @@ module half_profile() {
         [base_w / 2 + crush, base_t * 0.45],
         [base_w / 2, base_t * 0.7]
     ]);
-    // Boss over the slot, chamfered at the top.
-    polygon([
-        [0, 0], [boss_w / 2, 0], [boss_w / 2, boss_h - 1], [boss_w / 2 - 1, boss_h], [0, boss_h]
-    ]);
+    boss_half();
     // Column, bridge and hook.
     translate([col_in, 0]) square([col_w, hook_top]);
     translate([0, bar_z - bridge_t]) square([col_in, bridge_t]);
@@ -120,5 +133,7 @@ module stand() {
 function stand_bar_z() = bar_z;
 // Height of the whole stand, for fit-test.scad.
 function stand_height() = hook_top;
+// Height of the rib clip's boss above the floor, for end_cap.scad.
+function rib_clip_height() = boss_h;
 
 stand();

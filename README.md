@@ -25,7 +25,7 @@ front.
 | Part | Notes |
 |------|-------|
 | Trunking | OBO WDK 40060 RW (article 6191134): 60 × 40 mm, PVC, RAL 9010, rated −5 to +60 °C. Length not decided: the strips plus about 1 cm per end cap, plus about 10 cm if the controller goes inside. |
-| End cap | OBO WDK/HE 40060 RW (article 6193226), or printed. The OBO cap only fits the 60 × 40 rectangle, so a diffuser that rises above the trunking needs printed caps. |
+| End caps | Printed ([cad/end_cap.scad](cad/end_cap.scad)): a plain one for the end with the curved diffuser, and one that holds the controller at the other end (see [End caps](#end-caps)). OBO's own cap (WDK/HE 40060 RW, article 6193226) only fits the bare 60 × 40 rectangle. |
 | Bar | Aluminium flat bar, 30 × 2 mm. Bars come in 1 m, so one run is 1 m + 60 cm, with a long stand across the joint. |
 | LED strips | Three pieces of 12 V dual-white strip, about 160 cm each, cut from one 5 m reel. |
 | Controller | BTF-LIGHTING C02W (7.5 A per channel, 180 W at 12 V), flashed with ESPHome. Its config is `c02w-dual-white.yaml` in the Home Assistant ESPHome builder. |
@@ -53,6 +53,7 @@ make segments SEG_LEN=200    # full-length diffuser segments
 |------|------------|
 | `build/stand.stl` | Stand, 10 mm long. |
 | `build/stand-joint.stl` | Stand, 24 mm long, for where two bars meet. |
+| `build/cap-plain.stl`, `build/cap-controller.stl` | End caps (see [End caps](#end-caps)). |
 | `build/test-<type>.stl` | 50 mm diffuser segment of each type, for tests. |
 | `build/segment-<type>-<len>.stl` | Full-length diffuser segment. |
 | `build/fit-test.stl` | Short slices of the stand and of both diffuser shapes, for checking the fit (see [Fit](#fit)). |
@@ -220,6 +221,32 @@ classic walls" and "foz Purefil Transparent PLA @COREONE HF0.4".
   layer change G-code then sets 50, 75 and 100% on layers 2, 3 and 4. The
   first-layer speeds in the print settings don't do this: they leave
   first-layer infill at its own speed (100 mm/s).
+
+## End caps
+
+Each end cap is a cup that slides over the end of the trunking and the
+cover on it, 10 mm deep with 0.3 mm to spare (`cap_fit`), like OBO's own
+cap. A clip on the inside slides along the floor rib, with the same slot
+as the stand, and holds it on. Print them with the end face down.
+
+- `plain`: for the end with the curved diffuser; the cup follows its dome.
+- `controller`: for the other end, where the last 15 cm have no LEDs and
+  a flat cover. A cradle on two rib clips holds the BTF-LIGHTING C02W
+  lying flat, with its input end (the DC jack and the V+/V- terminal) in a
+  window in the cap, level with the outside. A 1 mm frame around the
+  window stops it when the plug is pulled, and stops at the back of the
+  rails when it is pushed in; the mounting ear on the input end goes
+  through a notch at the bottom of the window. Snap the controller in
+  from above, nose first, then slide the cradle into the trunking along
+  the rib until the cap sits over the end.
+
+The C02W is 35.6 × 16.5 mm across (datasheet) and 67 mm long, 74 mm
+over its mounting ears (measured). The model splits those 7 mm evenly
+between the two ends, and the input end's ear width, thickness and offset
+are scaled from the datasheet drawing (`ear_len`, `ear_w`, `ear_t`,
+`ear_x` at the top of `end_cap.scad`); check them against the controller
+if the ear doesn't line up with its notch. `make check` checks both caps
+against the trunking and cover, and the controller against the cap.
 
 ## Still open
 

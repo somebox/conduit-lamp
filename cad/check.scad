@@ -3,14 +3,17 @@
 // scripts/check-fit.sh (make check) runs them all.
 //
 // openscad -o /tmp/x.stl -D 'check="joint"' -D 'kind="prisms"' cad/check.scad
+// openscad -o /tmp/x.stl -D 'check="cap"' -D 'kind="controller"' cad/check.scad
 
 include <params.scad>
 use <trunking.scad>
 use <stand.scad>
 use <diffuser.scad>
+use <end_cap.scad>
 
-check = "joint";     // joint, legs or stand
-kind  = "textured";  // diffuser type: textured, prisms or curved
+check = "joint";     // joint, legs, stand or cap
+kind  = "textured";  // diffuser type: textured, prisms or curved;
+                     // for cap: plain or controller
 
 if (check == "joint") {
     // A segment against the next one along the lamp.
@@ -45,6 +48,18 @@ if (check == "joint") {
                 square([inner_w - 0.2, duct_h]);
         }
     }
+} else if (check == "cap") {
+    // An end cap against the trunking and the cover it slides over, and on
+    // the controller cap, the controller against the cap, trunking and cover.
+    intersection() {
+        end_cap(kind);
+        lamp_end(kind);
+    }
+    if (kind == "controller")
+        intersection() {
+            cap_controller();
+            union() { end_cap(kind); lamp_end(kind); }
+        }
 } else {
     assert(false, str("unknown check: ", check));
 }

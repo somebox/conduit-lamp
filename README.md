@@ -42,16 +42,22 @@ The files in [stl/](stl) are the parts of the finished lamp, as they lie on
 the print bed; GitHub shows each one in 3D. The counts are for 1750 mm of
 trunking. They are made to print without supports.
 
-| | Files | Print |
-|---|---|---|
-| <img src="docs/parts/stand.png" width="220" alt="Stand"> | [stand.stl](stl/stand.stl), [stand-joint.stl](stl/stand-joint.stl) | Stands, 10 mm long: one every 25 to 30 cm. Joint stand, 24 mm long: one where the two bars meet. PETG or ASA. |
-| <img src="docs/parts/diffuser-curved-200.png" width="220" alt="Diffuser segment"> | [diffuser-curved-200.stl](stl/diffuser-curved-200.stl), [diffuser-curved-75.stl](stl/diffuser-curved-75.stl), [diffuser-curved-50.stl](stl/diffuser-curved-50.stl) | Diffuser segments: 8 × 200 mm, 1 × 75 mm and 1 × 50 mm. Clear PLA, standing on end (see [Printing the diffuser](#printing-the-diffuser)). |
-| <img src="docs/parts/cap-plain.png" width="220" alt="Plain end cap"> | [cap-plain.stl](stl/cap-plain.stl) | End cap for the plain end: one, end face down. |
-| <img src="docs/parts/cap-controller.png" width="220" alt="Controller end cap"> | [cap-controller.stl](stl/cap-controller.stl) | End cap with the cradle for the controller: one, end face down. |
-| <img src="docs/parts/mount-hanger.png" width="220" alt="Hanger plate"> | [mount-hanger.stl](stl/mount-hanger.stl) | Hanger plates: three, flat, ceiling side down. PETG or ASA. |
-| <img src="docs/parts/mount-hook.png" width="220" alt="Hook"> | [mount-hook.stl](stl/mount-hook.stl) | Hooks: six, lying on their side. PETG or ASA. |
-| <img src="docs/parts/mount-latch.png" width="220" alt="Latch"> | [mount-latch.stl](stl/mount-latch.stl) | Latch: one, standing on its end. PETG or ASA. |
-| <img src="docs/parts/fit-test.png" width="220" alt="Fit test"> | [fit-test.stl](stl/fit-test.stl) | Short slices of the stand and of two diffuser shapes, to try in a piece of trunking before printing the rest (see [Fit](#fit)). |
+| <img src="docs/parts/stand.png" width="400" alt="Stand"><br>Stand | <img src="docs/parts/diffuser-curved-200.png" width="400" alt="Diffuser segment"><br>Diffuser segment |
+|:-:|:-:|
+| <img src="docs/parts/cap-plain.png" width="400" alt="Plain end cap"><br>Plain end cap | <img src="docs/parts/cap-controller.png" width="400" alt="Controller end cap"><br>Controller end cap |
+| <img src="docs/parts/mount-hanger.png" width="400" alt="Hanger plate"><br>Hanger plate | <img src="docs/parts/mount-hook.png" width="400" alt="Hook"><br>Hook |
+| <img src="docs/parts/mount-latch.png" width="400" alt="Latch"><br>Latch | <img src="docs/parts/fit-test.png" width="400" alt="Fit test"><br>Fit test |
+
+| Part | Files | Print |
+|------|-------|-------|
+| Stand | [stand.stl](stl/stand.stl), [stand-joint.stl](stl/stand-joint.stl) | Stands, 10 mm long: one every 25 to 30 cm. Joint stand, 24 mm long: one where the two bars meet. PETG or ASA. |
+| Diffuser segment | [diffuser-curved-200.stl](stl/diffuser-curved-200.stl), [diffuser-curved-75.stl](stl/diffuser-curved-75.stl), [diffuser-curved-50.stl](stl/diffuser-curved-50.stl) | 8 × 200 mm, 1 × 75 mm and 1 × 50 mm. Clear PLA, standing on end (see [Printing the diffuser](#printing-the-diffuser)). |
+| Plain end cap | [cap-plain.stl](stl/cap-plain.stl) | One, end face down. |
+| Controller end cap | [cap-controller.stl](stl/cap-controller.stl) | One, end face down. |
+| Hanger plate | [mount-hanger.stl](stl/mount-hanger.stl) | Three, flat, ceiling side down. PETG or ASA. |
+| Hook | [mount-hook.stl](stl/mount-hook.stl) | Six, lying on their side. PETG or ASA. |
+| Latch | [mount-latch.stl](stl/mount-latch.stl) | One, standing on its end. PETG or ASA. |
+| Fit test | [fit-test.stl](stl/fit-test.stl) | Short slices of the stand and of two diffuser shapes, to try in a piece of trunking before printing the rest (see [Fit](#fit)). |
 
 ## Other parts
 

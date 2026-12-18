@@ -279,6 +279,12 @@ module mount_hooks() for (s = [-1, 1]) translate([s * slot_x, 0, 0]) hook_body()
 module mount_hanger() { mount_plate(); mount_hooks(); }
 module mount_latch() mirror([hand < 0 ? 1 : 0, 0, 0]) latch_body();
 
+// --- For assembly.scad.
+
+function mount_ceiling_z() = z_ceil;
+// Along the lamp, through the middle of the hooks' stems, once locked.
+function mount_hook_y() = (stem_y0 + stem_y1) / 2;
+
 // --- For check.scad.
 
 // The trunking with its slots, slid by dy along the lamp.

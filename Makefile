@@ -1,11 +1,19 @@
-# Build the printable parts into build/, check that the parts fit, and draw
-# the cross-section picture in docs/.
+# Build the printable parts into build/, check that the parts fit, copy the
+# finished lamp's parts into stl/ and draw the pictures in docs/.
 OPENSCAD ?= openscad
 STL := $(OPENSCAD) --backend=Manifold --export-format binstl
+PNG := $(OPENSCAD) --colorscheme=Tomorrow
 TYPES := textured prisms curved
 SEG_LEN ?= 200
 
-all: parts check docs/cross-section.png
+# The finished lamp's parts, committed in stl/ for people who don't build
+# them, and the ones pictured in docs/parts/.
+LAMP := stand stand-joint diffuser-curved-200 diffuser-curved-75 diffuser-curved-50 \
+	cap-plain cap-controller mount-hanger mount-hook mount-latch fit-test
+PICTURED := stand diffuser-curved-200 cap-plain cap-controller \
+	mount-hanger mount-hook mount-latch fit-test
+
+all: parts check stl docs
 
 # Stands, 50 mm diffuser test segments, end caps, ceiling mounts and the fit
 # test slices.
@@ -38,10 +46,28 @@ build/fit-test.stl: cad/fit-test.scad cad/stand.scad cad/diffuser.scad cad/trunk
 build/segment-%-$(SEG_LEN).stl: cad/diffuser.scad cad/trunking.scad cad/params.scad | build
 	$(STL) -o $@ -D 'type="$*"' -D seg_len=$(SEG_LEN) $<
 
-docs/cross-section.png: cad/assembly.scad cad/stand.scad cad/diffuser.scad cad/trunking.scad cad/params.scad
-	$(OPENSCAD) -o $@ -D 'diffuser="curved"' --camera=0,20,0,0,0,0,140 \
-		--projection=o --viewall --autocenter --imgsize=800,640 \
-		--colorscheme=Tomorrow $<
+# Commit stl/ and docs/ when the design changes.
+stl: $(LAMP:%=stl/%.stl)
+
+# Before stl/%.stl: make 3.81 takes the first pattern that matches.
+stl/diffuser-curved-%.stl: cad/diffuser.scad cad/trunking.scad cad/params.scad
+	@mkdir -p stl
+	$(STL) -o $@ -D 'type="curved"' -D seg_len=$* $<
+
+stl/%.stl: build/%.stl
+	@mkdir -p stl
+	cp $< $@
+
+docs: docs/profile.png $(PICTURED:%=docs/parts/%.png)
+
+docs/profile.png: cad/assembly.scad cad/ceiling_mount.scad cad/stand.scad cad/diffuser.scad cad/trunking.scad cad/params.scad
+	$(PNG) -o $@ --camera=-15.5,-61.3,0,0,0,0,480 --projection=o --imgsize=1000,1240 $<
+
+# Each part as it lies on the print bed.
+docs/parts/%.png: stl/%.stl cad/preview.scad
+	@mkdir -p docs/parts
+	$(PNG) -o $@ -D 'part="$*"' --camera=0,0,0,55,0,25,0 --viewall --autocenter \
+		--imgsize=480,360 cad/preview.scad
 
 build:
 	mkdir -p build
@@ -49,4 +75,4 @@ build:
 clean:
 	rm -rf build
 
-.PHONY: all parts segments check clean
+.PHONY: all parts segments check stl docs clean

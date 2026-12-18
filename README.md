@@ -1,44 +1,107 @@
 # Conduit lamp
 
-A long lamp made from white PVC cable trunking, with three 12 V dual-white
-LED strips on an aluminium bar, a 3D-printed diffuser and an ESPHome
-controller.
+A 1.75 m ceiling lamp made from white PVC cable trunking. Three 12 V
+dual-white LED strips on an aluminium bar shine through a 3D-printed clear
+diffuser, a controller running ESPHome sits in one of the printed end caps,
+and the lamp hangs from three printed plates glued to the ceiling. Every
+printed part is modelled in OpenSCAD, and the STL files are in
+[stl/](stl).
 
-Status: done. The lamp is built and finished (December 2026). The notes
-below record how the parts were designed and fitted; the last section
-lists what this repo has no results for.
+Status: done. The lamp is built and finished (December 2026).
 
-![Cross-section: trunking, stand with the bar raised, curved diffuser](docs/cross-section.png)
+![The lamp on the ceiling](docs/photos/lamp-on-ceiling.jpg)
 
-## Parts
+| ![The controller end cap](docs/photos/controller-end-cap.jpg) | ![The LED strips, through a gap in the diffuser](docs/photos/led-strips.jpg) |
+|---|---|
+| The controller end: the 12 V plug goes into the controller through a window in the end cap. | The three strips on the bar, seen through a gap in the diffuser. |
+
+## How it goes together
+
+![The lamp's profile as it hangs, through a stand and through a hanger](docs/profile.png)
+
+- **Trunking**: OBO WDK 40060, 60 × 40 mm white PVC, 1750 mm long, hung
+  with its back to the ceiling and its open side down.
+- **Stands** clip onto the T-shaped rib down the trunking's floor, one
+  every 25 to 30 cm, and carry an aluminium bar with the three LED strips
+  side by side, 15 mm from the diffuser.
+- **Diffuser**: segments of clear PLA, up to 200 mm long, that snap into
+  the trunking's lips. Each one overlaps the next, so no light gets out at
+  the joins.
+- **End caps** slide over the ends. The one at the controller end holds a
+  BTF-LIGHTING C02W controller, with its power input in a window in the end
+  face.
+- **Ceiling mounts**: three hanger plates glued to the ceiling, each
+  holding two hooks that go up through the slots in the trunking's back.
+  The lamp is lifted onto the hooks and slid 6 mm to lock, and a spring
+  latch drops into a small slot so it can't slide back. To take it down,
+  push the latch's tab up and slide the lamp back.
+
+## Printed parts
+
+The files in [stl/](stl) are the parts of the finished lamp, as they lie on
+the print bed; GitHub shows each one in 3D. The counts are for 1750 mm of
+trunking. They are made to print without supports.
+
+| | Files | Print |
+|---|---|---|
+| <img src="docs/parts/stand.png" width="220" alt="Stand"> | [stand.stl](stl/stand.stl), [stand-joint.stl](stl/stand-joint.stl) | Stands, 10 mm long: one every 25 to 30 cm. Joint stand, 24 mm long: one where the two bars meet. PETG or ASA. |
+| <img src="docs/parts/diffuser-curved-200.png" width="220" alt="Diffuser segment"> | [diffuser-curved-200.stl](stl/diffuser-curved-200.stl), [diffuser-curved-75.stl](stl/diffuser-curved-75.stl), [diffuser-curved-50.stl](stl/diffuser-curved-50.stl) | Diffuser segments: 8 × 200 mm, 1 × 75 mm and 1 × 50 mm. Clear PLA, standing on end (see [Printing the diffuser](#printing-the-diffuser)). |
+| <img src="docs/parts/cap-plain.png" width="220" alt="Plain end cap"> | [cap-plain.stl](stl/cap-plain.stl) | End cap for the plain end: one, end face down. |
+| <img src="docs/parts/cap-controller.png" width="220" alt="Controller end cap"> | [cap-controller.stl](stl/cap-controller.stl) | End cap with the cradle for the controller: one, end face down. |
+| <img src="docs/parts/mount-hanger.png" width="220" alt="Hanger plate"> | [mount-hanger.stl](stl/mount-hanger.stl) | Hanger plates: three, flat, ceiling side down. PETG or ASA. |
+| <img src="docs/parts/mount-hook.png" width="220" alt="Hook"> | [mount-hook.stl](stl/mount-hook.stl) | Hooks: six, lying on their side. PETG or ASA. |
+| <img src="docs/parts/mount-latch.png" width="220" alt="Latch"> | [mount-latch.stl](stl/mount-latch.stl) | Latch: one, standing on its end. PETG or ASA. |
+| <img src="docs/parts/fit-test.png" width="220" alt="Fit test"> | [fit-test.stl](stl/fit-test.stl) | Short slices of the stand and of two diffuser shapes, to try in a piece of trunking before printing the rest (see [Fit](#fit)). |
+
+## Other parts
 
 | Part | Notes |
 |------|-------|
-| Trunking | OBO WDK 40060 RW (article 6191134): 60 × 40 mm, PVC, RAL 9010, rated −5 to +60 °C. Length not decided: the strips plus about 1 cm per end cap, plus about 10 cm if the controller goes inside. |
-| End caps | Printed ([cad/end_cap.scad](cad/end_cap.scad)): a plain one, and one that holds the controller and slopes from the curved diffuser down to a flat end (see [End caps](#end-caps)). OBO's own cap (WDK/HE 40060 RW, article 6193226) only fits the bare 60 × 40 rectangle. |
-| Bar | Aluminium flat bar, 30 × 2 mm. Bars come in 1 m, so one run is 1 m + 60 cm, with a long stand across the joint. |
+| Trunking | OBO WDK 40060 RW (article 6191134): 60 × 40 mm, PVC, RAL 9010, rated −5 to +60 °C. 1750 mm in this lamp. OBO's own end cap (WDK/HE 40060 RW, article 6193226) only fits the bare 60 × 40 rectangle, not over a diffuser. |
+| Bar | Aluminium flat bar, 30 × 2 mm. Bars come in 1 m, so one run is 1 m + 60 cm, with the joint stand across the join. |
 | LED strips | Three pieces of 12 V dual-white strip, about 160 cm each, cut from one 5 m reel. |
-| Controller | BTF-LIGHTING C02W (7.5 A per channel, 180 W at 12 V), flashed with ESPHome. Its config is `c02w-dual-white.yaml` in the Home Assistant ESPHome builder. |
-| Power | 12 V supply outside the lamp, sized from the measured power. |
-| Stands | Printed, PETG or ASA ([cad/stand.scad](cad/stand.scad)). |
-| Ceiling mounts | Printed, PETG or ASA ([cad/ceiling_mount.scad](cad/ceiling_mount.scad)): three hanger plates, glued (or screwed) to the ceiling, six hooks that sit in the plates and go through the big slots in the trunking's back, and a latch (see [Ceiling mounts](#ceiling-mounts)). |
-| Diffuser | Printed segments in clear PLA that slide in from one end ([cad/diffuser.scad](cad/diffuser.scad)). |
+| Controller | BTF-LIGHTING C02W (7.5 A per channel, 180 W at 12 V), flashed with ESPHome. Its config is not in this repo. |
+| Power | 12 V supply outside the lamp, plugged into the controller. |
+| Adhesive | Construction adhesive whose label lists both plastics and concrete, for the hanger plates (see [Ceiling mounts](#ceiling-mounts)). |
 
-Wire the three strips in parallel from the controller end (V+, CW and WW
-to each strip), not as one 5 m chain. The feed wires run through the stands,
-under the bar or beside it.
+## Putting it together
 
-## Build
+1. Print `fit-test.stl` and try it in a cut piece of trunking (see
+   [Fit](#fit)).
+2. Stick the strips to the bar. Wire them in parallel from the controller
+   end (V+, CW and WW to each strip), not as one 5 m chain. The feed wires
+   run through the stands, under the bar or beside it.
+3. Slide the stands onto the bar, one every 25 to 30 cm and the joint stand
+   across the join, keeping clear of where the hangers will go. Slide the
+   bar and stands into the trunking from one end, along the rib: their base
+   is wider than the opening, so they can't go in from the front.
+4. Snap the diffuser segments onto the lips, or slide them in from one end,
+   with their socket ends towards the plain end (see [End caps](#end-caps)),
+   and put the plain cap on.
+5. Snap the controller into the controller cap's cradle from above, nose
+   first, connect the strips, and slide the cradle into the trunking along
+   the rib until the cap sits over the end.
+6. Drop the hooks into the hanger plates, hook all three plates (one with
+   the latch) onto the lamp and slide it to lock. Then glue the plates to
+   the ceiling, using the lamp as the jig (see
+   [Ceiling mounts](#ceiling-mounts)).
+
+## Making the files
 
 Needs an OpenSCAD release with the Manifold backend (tested with
 2026.10.11).
 
 ```bash
-make                         # parts, fit checks and docs/cross-section.png
-make parts                   # stands, test segments, end caps, mounts, fit test
+make                         # parts, fit checks, stl/ and the pictures in docs/
+make parts                   # stands, test segments, end caps, mounts, fit test, into build/
 make check                   # fit checks only
-make segments SEG_LEN=200    # full-length diffuser segments
+make stl                     # the finished lamp's parts, into stl/
+make docs                    # docs/profile.png and the part pictures in docs/parts/
+make segments SEG_LEN=200    # full-length diffuser segments of each type, into build/
 ```
+
+`stl/` and `docs/` are committed; run `make` and commit them again when the
+design changes. `build/` is not committed:
 
 | File | What it is |
 |------|------------|
@@ -65,6 +128,9 @@ openscad -o build/test-prisms-2.stl -D 'type="prisms"' -D prism_p=2 cad/diffuser
 checks that two neighbouring segments don't overlap, that the legs clear
 the trunking's lips, and that the stand and bar clear the diffuser and the
 floor. It checks the model, so it is only as right as the measurements.
+
+The rest of this README is the design notes: how each part fits the
+trunking, and the settings to change if it doesn't.
 
 ## Fit
 
@@ -137,9 +203,9 @@ single LEDs more. Printing stands for 10, 15 and 20 mm and trying each with
 the diffuser test segments is the quickest way to choose.
 
 The base is wider than the opening between the lips, so in the long
-trunking the stands go in from one end. Intended assembly, not yet tried: slide the stands
-onto the bar every 25 to 30 cm, then slide the bar and stands into the
-trunking from one end, along the rib.
+trunking the stands go in from one end: slide them onto the bar every 25
+to 30 cm, then slide the bar and stands into the trunking from one end,
+along the rib.
 
 ## Diffuser
 
@@ -173,8 +239,7 @@ them. Each segment overlaps the next so no light escapes at the joins:
   prisms test, 3 mm apart) they reflect light that arrives steeply back
   into the trunking, where the white walls send it round again, as the
   prism film in an LCD backlight does. Printed ridges have rounded tips, so
-  expect less than film does. Which gives the better light is not yet
-  tested.
+  expect less than film does. The finished lamp uses the curved type.
 - Neighbouring segments leave a 0.1 mm gap at their end faces
   (`joint_gap`) and 0.15 mm around the tongue (`lap_fit`).
 
@@ -377,3 +442,7 @@ The lamp was finished without these results in the repo:
   diffuser. The trunking is rated to 60 °C, and PLA softens at about 55 to
   60 °C. Hung on the ceiling, the trunking's back is the top of the lamp.
 - For the ceiling mounts: the thickness of the trunking's back (`floor_t`).
+
+## Licence
+
+MIT: see [LICENSE](LICENSE).

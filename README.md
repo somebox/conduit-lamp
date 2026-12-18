@@ -4,19 +4,9 @@ A long lamp made from white PVC cable trunking, with three 12 V dual-white
 LED strips on an aluminium bar, a 3D-printed diffuser and an ESPHome
 controller.
 
-Status: design. The stand fits, with the trunking's lip and floor-rib
-shapes traced from a photo (see [Fit](#fit)). The diffuser legs have been
-too tight to snap in (second fit test), then too loose to hold (50 mm test
-segments). Set halfway between, with a slightly bigger ridge and the
-diffuser 0.4 mm narrower because the trunking's walls lean in a little at
-the top, the flat segments came out too tight and the curved one too loose.
-With its own taper on the legs and the legs 0.1 mm wider than the lips on
-each side, so the walls press back on them, the curved and the new prisms
-type both fit. Since then, not yet printed: the legs 1 mm further apart
-(`spread` 0.6 mm each side), the plate and shell 1.2 mm thick instead of 2
-for more light, the ridge on each leg reaching 0.1 mm further under the
-bulge, and the prisms type with smaller ridges on its inner face and a flat
-front.
+Status: done. The lamp is built and finished (December 2026). The notes
+below record how the parts were designed and fitted; the last section
+lists what this repo has no results for.
 
 ![Cross-section: trunking, stand with the bar raised, curved diffuser](docs/cross-section.png)
 
@@ -376,7 +366,9 @@ adhesive; the two countersunk holes for 4 mm screws stay as an option.
   lamp is lifted onto the hooks, 6 mm short of locked, and the hooks
   against the plate as they drop into it.
 
-## Still open
+## Not recorded
+
+The lamp was finished without these results in the repo:
 
 - Heat: measure the lamp's power at full brightness, at the warm end, the
   cold end and in the middle of the colour range (an Athom power-monitoring

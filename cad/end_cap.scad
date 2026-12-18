@@ -1,13 +1,18 @@
-// End caps. Each is a cup that slides over the end of the trunking and the
-// cover on it, like OBO's own cap, and is held by a clip that slides along
-// the floor rib, with the same slot as the stand.
+// End caps for the curved diffuser. Each is a cup that slides over the end
+// of the trunking and the diffuser on it, like OBO's own cap, and is held
+// by a clip that slides along the floor rib, with the same slot as the
+// stand. Lay the diffuser segments with their socket ends towards the
+// plain cap and their tongues towards the controller cap.
 //
-//   plain       Closes the end with the curved diffuser.
-//   controller  Closes the end with the flat cover, over the last 15 cm,
-//               which has no LEDs. A cradle on the rib holds the
-//               BTF-LIGHTING C02W lying flat, with its input end (the DC
-//               jack and the V+/V- terminal) in a window in the cap, level
-//               with the outside.
+//   plain       The diffuser runs to the trunking's end, with a segment's
+//               socket end in the cap.
+//   controller  Closes the end over the last 15 cm, which have no LEDs.
+//               The diffuser stops cover_len short of the trunking's end;
+//               the cap reaches cap_depth over it, and from past the last
+//               tongue its top slopes down to a flat end over the
+//               trunking. A cradle on the rib holds the BTF-LIGHTING C02W
+//               lying flat, with its input end (the DC jack and the V+/V-
+//               terminal) in a window in the cap, level with the outside.
 //
 // The controller snaps into the cradle from above: tilt it nose down so
 // the mounting ear on its input end goes into the notch at the bottom of
@@ -17,7 +22,9 @@
 // is pushed in. Then slide the cradle into the trunking along the rib until
 // the cap sits over the end.
 //
-// Print with the end face down.
+// Print with the end face down, without supports: on the controller cap a
+// 45° ramp leads up to the far clip, and the stops behind the controller
+// are 1.5 mm ledges.
 //
 // openscad -o cap-plain.stl -D 'part="plain"' cad/end_cap.scad
 // openscad -o cap-controller.stl -D 'part="controller"' cad/end_cap.scad
@@ -32,9 +39,13 @@ print = true;          // false: lamp coordinates (for check.scad)
 
 cap_wall  = 2;     // walls of the cup
 cap_end   = 2.5;   // end wall of the plain cap
-cap_depth = 10;    // how far the cup reaches over the trunking
-cap_fit   = 0.3;   // clearance between the cup and the trunking and cover
+cap_depth = 10;    // how far the cup reaches over the diffuser
+cap_fit   = 0.3;   // clearance between the cup and the trunking and diffuser
 clip_len  = 10;    // each clip on the floor rib
+cover_len = 25;    // controller cap: the trunking it covers past the
+                   // diffuser's end
+tongue_room = 3;   // controller cap: room past the last tongue, in case the
+                   // segments add up a little longer than the trunking
 
 // BTF-LIGHTING C02W. DATASHEET: 35.6 x 16.5 mm across the body. MEASURED:
 // 67 mm long without the mounting ears, 74 mm with them. ESTIMATE: the
@@ -59,8 +70,6 @@ stop    = 1.5;    // how far the stops behind the controller reach in
 // --- Lamp coordinates: x across, y along the lamp from the trunking's end
 // (+ inwards), z up from the inside of the floor.
 
-// The cover or diffuser each cap fits over.
-function cap_cover(kind) = kind == "plain" ? "curved" : "textured";
 // Thickness of the end wall. On the controller cap the ear reaches through
 // it, so its tip ends level with the outside.
 function end_t(kind) = kind == "plain" ? cap_end : max(cap_end, ear_len);
@@ -71,26 +80,42 @@ y_rear = touch + ctl_len + ctl_fit;    // the stops behind the controller
 y_end  = y_rear + 2;                   // end of the cradle
 x_in   = ctl_w / 2 + ctl_fit;          // inner face of each rail
 z_top  = z_c + ctl_h + 0.1;            // underside of the bumps
+// On the controller cap, where the top reaches the dome: clear of the
+// last segment's tongue, which reaches back from cover_len.
+ramp_end = cover_len - diffuser_tongue_len() - tongue_room;
 
 module along_y(y0, y1) {
     translate([0, y1, 0]) rotate([90, 0, 0]) linear_extrude(y1 - y0) children();
 }
 
-// The trunking and its cover, at the end where the cap goes.
-module end_section(kind) {
+// The trunking and the diffuser on it.
+module end_section() {
     trunking_profile(diffuser_spread());
-    translate([0, inner_h]) diffuser_section(cap_cover(kind));
+    translate([0, inner_h]) diffuser_section("curved");
 }
 
-// The inside of the cup: around the end section with cap_fit to spare.
-module pocket(kind) {
-    offset(delta = cap_fit) hull() end_section(kind);
+// The inside of the cup, with cap_fit to spare: around the trunking and
+// diffuser, or (flat_pocket) the trunking alone.
+module pocket() { offset(delta = cap_fit) hull() end_section(); }
+module flat_pocket() { offset(delta = cap_fit) hull() trunking_profile(diffuser_spread()); }
+
+// The cup's shape from y0 to y1, grown by r. On the controller cap it is
+// flat up to the trunking's end (y = 0) and slopes up to the dome at
+// ramp_end.
+module cup_shape(kind, y0, y1, r) {
+    if (kind == "plain")
+        along_y(y0, y1) offset(r = r) pocket();
+    else hull() {
+        along_y(y0, max(0, y0 + 0.01)) offset(r = r) flat_pocket();
+        along_y(ramp_end, y1) offset(r = r) pocket();
+    }
 }
 
 module cup(kind) {
+    reach = kind == "plain" ? cap_depth : cover_len + cap_depth;
     difference() {
-        along_y(-end_t(kind), cap_depth) offset(r = cap_wall) pocket(kind);
-        along_y(0, cap_depth + 1) pocket(kind);
+        cup_shape(kind, -end_t(kind), reach, cap_wall);
+        cup_shape(kind, 0, reach + 1, 0);
     }
 }
 
@@ -98,6 +123,21 @@ module cup(kind) {
 // on the floor as an overlap.
 module clip(y0) {
     along_y(y0, y0 + clip_len) translate([0, 0.02]) rib_clip_profile();
+}
+
+// A 45° ramp under a clip that starts at y0, for one that hangs from the
+// cradle's tray: printed end face down, the clip's start would otherwise be
+// a flat overhang. It is the clip's profile with the slot kept open, cut
+// back from the floor by as much as it lies before y0, so it grows from the
+// tray down to the clip and slides along the rib with it.
+module clip_ramp(y0) {
+    h = rib_clip_height() + 0.02;   // the clip's top, against the tray
+    intersection() {
+        along_y(y0 - h, y0 + 0.01) translate([0, 0.02]) rib_clip_profile();
+        // z >= y0 - y
+        translate([-duct_w, 0, 0]) rotate([90, 0, 90]) linear_extrude(2 * duct_w)
+            polygon([[y0 - h, h], [y0 + 0.01, -0.01], [y0 + 0.01, h]]);
+    }
 }
 
 // --- The controller cap's cradle.
@@ -112,8 +152,9 @@ module rail_profile() {
 module cradle() {
     along_y(0, y_end) translate([-x_in - rail_t, z_c - tray_t])
         square([2 * (x_in + rail_t), tray_t]);
-    clip(0);
+    clip(0);   // on the end wall
     clip(y_end - clip_len);
+    clip_ramp(y_end - clip_len);
     for (s = [0, 1]) mirror([s, 0, 0]) {
         along_y(0, y_end) rail_profile();
         // Stop behind the controller, clear of the ears at its bottom.
@@ -153,11 +194,18 @@ module end_cap(kind = part) {
     }
 }
 
-// The trunking and cover over the first len mm, for check.scad. Their cut
-// end rests on the end wall; it starts 0.02 mm in so the check doesn't
-// count that as an overlap.
+// The trunking over the first len mm and a diffuser segment, for
+// check.scad: at the plain end with its socket end at the trunking's end,
+// at the controller end stopping at cover_len with its tongue towards the
+// cap. Each starts 0.02 mm in from where it rests, so the check doesn't
+// count resting as an overlap.
 module lamp_end(kind, len = 120) {
-    along_y(0.02, len) end_section(kind);
+    along_y(0.02, len) trunking_profile(diffuser_spread());
+    body = diffuser_seg_len() - diffuser_joint_gap();
+    if (kind == "plain")
+        translate([0, 0.02, inner_h]) segment("curved");
+    else
+        translate([0, cover_len + 0.02 + body, inner_h]) mirror([0, 1, 0]) segment("curved");
 }
 
 if (!print)

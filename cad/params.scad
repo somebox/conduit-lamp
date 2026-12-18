@@ -81,6 +81,25 @@ rib_head_w  = 4.7;
 rib_head_y  = 2.9;   // floor to the underside of the head
 rib_h       = 5.2;   // floor to the top of the head
 
+// Slots through the floor ("Bodenlochung"), for screwing the trunking to a
+// wall or ceiling: two rows, one each side of the rib, with their long side
+// along the trunking and round ends. Each group has a small and a big slot
+// in each row; the ceiling mounts use the big ones. MEASURED twice: the
+// big slot 13.6 x 6.5 and 14 x 7 mm, the small one 7.8 x 4.4 and 8 x 4.6
+// mm, with 14 mm of floor between them, and groups 163 to 164 mm apart.
+// The sizes take the smaller reading, so the mounts' hooks and latch still
+// go in if that one is right.
+slot_w = 6.5;  // MEASURED big slot, across
+slot_l = 13.6; // MEASURED big slot, along
+slot_span = 13;  // MEASURED floor between the two rows' big slots, across
+// Middle of the trunking to the middle of each row. Taken from the slots'
+// inner edges, so if the slots are the larger reading (7 mm wide) only
+// their outer edges move, and the hooks still fit.
+slot_x = slot_span / 2 + slot_w / 2;
+small_w = 4.4; // MEASURED small slot, across
+small_l = 7.8; // MEASURED small slot, along
+slot_gap = 14; // MEASURED floor between the small and the big slot
+
 // --- Aluminium bar and LED strips -------------------------------------------
 
 bar_w = 30;  // MEASURED flat bar, three strips side by side

@@ -218,6 +218,9 @@ function label(kind) =
 // For check.scad, fit-test.scad and assembly.scad.
 function diffuser_seg_len() = seg_len;
 function diffuser_spread() = spread;
+function diffuser_joint_gap() = joint_gap;
+// How far a segment's tongue reaches past its end (end_cap.scad).
+function diffuser_tongue_len() = lap - joint_gap;
 // Lowest and highest z of a segment's cross-section.
 function diffuser_z_range(kind) =
     [-leg_depth, kind == "curved" ? dome_h

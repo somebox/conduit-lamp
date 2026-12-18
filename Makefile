@@ -7,8 +7,9 @@ SEG_LEN ?= 200
 
 all: parts check docs/cross-section.png
 
-# Stands, 50 mm diffuser test segments, end caps and the fit test slices.
-parts: build/stand.stl build/stand-joint.stl $(TYPES:%=build/test-%.stl) build/cap-plain.stl build/cap-controller.stl build/fit-test.stl
+# Stands, 50 mm diffuser test segments, end caps, ceiling mounts and the fit
+# test slices.
+parts: build/stand.stl build/stand-joint.stl $(TYPES:%=build/test-%.stl) build/cap-plain.stl build/cap-controller.stl build/mount-hanger.stl build/mount-hook.stl build/mount-latch.stl build/fit-test.stl
 
 # Full-length diffuser segments: make segments SEG_LEN=200
 segments: $(TYPES:%=build/segment-%-$(SEG_LEN).stl)
@@ -26,6 +27,9 @@ build/test-%.stl: cad/diffuser.scad cad/trunking.scad cad/params.scad | build
 	$(STL) -o $@ -D 'type="$*"' $<
 
 build/cap-%.stl: cad/end_cap.scad cad/stand.scad cad/diffuser.scad cad/trunking.scad cad/params.scad | build
+	$(STL) -o $@ -D 'part="$*"' $<
+
+build/mount-%.stl: cad/ceiling_mount.scad cad/trunking.scad cad/params.scad | build
 	$(STL) -o $@ -D 'part="$*"' $<
 
 build/fit-test.stl: cad/fit-test.scad cad/stand.scad cad/diffuser.scad cad/trunking.scad cad/params.scad | build

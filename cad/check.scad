@@ -4,16 +4,19 @@
 //
 // openscad -o /tmp/x.stl -D 'check="joint"' -D 'kind="prisms"' cad/check.scad
 // openscad -o /tmp/x.stl -D 'check="cap"' -D 'kind="controller"' cad/check.scad
+// openscad -o /tmp/x.stl -D 'check="mount"' -D 'kind="locked"' cad/check.scad
 
 include <params.scad>
 use <trunking.scad>
 use <stand.scad>
 use <diffuser.scad>
 use <end_cap.scad>
+use <ceiling_mount.scad>
 
-check = "joint";     // joint, legs, stand or cap
+check = "joint";     // joint, legs, stand, cap or mount
 kind  = "textured";  // diffuser type: textured, prisms or curved;
-                     // for cap: plain or controller
+                     // for cap: plain or controller;
+                     // for mount: locked, lifting or inserting
 
 if (check == "joint") {
     // A segment against the next one along the lamp.
@@ -49,8 +52,8 @@ if (check == "joint") {
         }
     }
 } else if (check == "cap") {
-    // An end cap against the trunking and the cover it slides over, and on
-    // the controller cap, the controller against the cap, trunking and cover.
+    // An end cap against the trunking and the end of the diffuser, with its
+    // joint, and on the controller cap, the controller against all three.
     intersection() {
         end_cap(kind);
         lamp_end(kind);
@@ -60,6 +63,28 @@ if (check == "joint") {
             cap_controller();
             union() { end_cap(kind); lamp_end(kind); }
         }
+} else if (check == "mount") {
+    // Ceiling mount. locked: a hanger (plate and hooks) and the latch
+    // against the trunking and its slots, as the lamp hangs locked, and the
+    // plate, the hooks and the latch against each other. lifting: the
+    // hanger against the trunking's back as the lamp is lifted onto the
+    // hooks, slide short of locked (the latch's nub, which gives way, left
+    // out). inserting: the hooks against the plate as they drop into it.
+    if (kind == "locked") {
+        intersection() {
+            union() { mount_hanger(); mount_latch(); }
+            mount_trunking();
+        }
+        intersection() { mount_plate(); mount_hooks(); }
+        intersection() { mount_hanger(); mount_latch(); }
+    } else if (kind == "lifting") {
+        intersection() { mount_hanger(); mount_back_lifting(); }
+    } else if (kind == "inserting") {
+        // The hooks as they drop into the plate from the ceiling side.
+        intersection() { mount_plate(); mount_hooks_inserting(); }
+    } else {
+        assert(false, str("unknown mount check: ", kind));
+    }
 } else {
     assert(false, str("unknown check: ", check));
 }

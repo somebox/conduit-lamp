@@ -11,8 +11,9 @@ see README.md for the parts and the design.
 - `cad/trunking.scad`: the trunking's cross-section, drawn from the lip and
   rib points in `params.scad` (traced from a photo). The diffuser legs and
   the stand's T-slot are cut from these shapes.
-- `cad/stand.scad`, `cad/diffuser.scad`, `cad/end_cap.scad`: printable
-  parts. Settings for one part sit at the top of its file.
+- `cad/stand.scad`, `cad/diffuser.scad`, `cad/end_cap.scad`,
+  `cad/ceiling_mount.scad`: printable parts. Settings for one part sit at
+  the top of its file.
 - `cad/fit-test.scad`: short slices of both parts, for checking the fit.
 - `cad/assembly.scad`: cross-section of the whole lamp, for checking fits.
   Not printable.

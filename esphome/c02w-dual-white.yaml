@@ -1,0 +1,193 @@
+# BTF-LIGHTING C02W dual-white LED controller (2026 board LM-C02-PCB074 V1.0).
+# Same design as the C01W: the Wi-Fi module is a Tuya T1-U-HL (Beken BK7238),
+# and a second microcontroller on the board (U3) drives the two MOSFETs and
+# reads the button and the RF remote. The two talk over the Tuya serial
+# protocol (TuyaMCU) on UART1.
+# Flashing over the J1 pads: see "Controller" in the README.
+# Secrets: copy secrets.example.yaml to secrets.yaml and fill it in.
+
+substitutions:
+  # Exponent of the brightness curve. U3 sets the LED power in proportion to
+  # datapoint 22, and the eye sees the upper half of that range as nearly the
+  # same brightness. 2.8 is ESPHome's usual value for LEDs; 1.0 is no curve.
+  curve: "2.8"
+  # Datapoint 23 values for the warmest and the coldest white. Swap the two if
+  # the colour temperature slider works the wrong way round.
+  ct_warm: "0"
+  ct_cold: "1000"
+
+esphome:
+  name: c02w-dual-white
+  friendly_name: C02W Dual White
+
+bk72xx:
+  # Tuya's pad and flash layout for this module. A generic BK7238 board would
+  # miss the factory calibration and MAC address.
+  board: t1-u
+
+# UART1 is the link to U3, so nothing may be logged on a serial port.
+# Logs are available over the network (esphome logs).
+logger:
+  baud_rate: 0
+
+api:
+  encryption:
+    key: !secret api_encryption_key
+
+ota:
+  - platform: esphome
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+
+# --- Link to the dimmer microcontroller ---
+
+uart:
+  rx_pin: RX1
+  tx_pin: TX1
+  baud_rate: 115200
+
+# U3 reports datapoints 20 (on/off), 21 (mode), 22 (brightness 10-1000),
+# 23 (colour temperature 0-1000), 25 (scene), 26 (countdown), 30, 31, 32,
+# 33 (power-on behaviour), 34 (do not disturb), 35 (fade times) and 210.
+# Only 20, 22 and 23 are used here. It answers at 115200 baud.
+tuya:
+  id: dimmer_link
+  # Changes made at the controller itself (button, remote) arrive here and are
+  # copied into the light, so Home Assistant shows them. U3 also repeats every
+  # command it receives; a repeat matches the light's state and is ignored.
+  on_datapoint_update:
+    - sensor_datapoint: 20
+      datapoint_type: bool
+      then:
+        - lambda: |-
+            if (id(strip).is_transitioning()) return;
+            if (id(strip).remote_values.is_on() == x) return;
+            auto call = id(strip).make_call();
+            call.set_state(x);
+            call.perform();
+    - sensor_datapoint: 22
+      datapoint_type: int
+      then:
+        - lambda: |-
+            if (id(strip).is_transitioning()) return;
+            // The value the light's present brightness stands for.
+            float now = id(strip).remote_values.get_brightness();
+            int level_now = 10 + (int) lroundf(990.0f * powf(now, ${curve}f));
+            if (x == level_now) return;
+            // A change from the device: undo the curve and show it.
+            float lin = std::min(1.0f, std::max(0.0f, (x - 10) / 990.0f));
+            float b = std::min(1.0f, std::max(0.01f, powf(lin, 1.0f / ${curve}f)));
+            auto call = id(strip).make_call();
+            call.set_brightness(b);
+            call.perform();
+    - sensor_datapoint: 23
+      datapoint_type: int
+      then:
+        - lambda: |-
+            if (id(strip).is_transitioning()) return;
+            auto traits = id(strip).get_traits();
+            const float cold = traits.get_min_mireds(), warm = traits.get_max_mireds();
+            // The value the light's present colour temperature stands for.
+            float now = (id(strip).remote_values.get_color_temperature() - cold) / (warm - cold);
+            int value_now = (int) lroundf(${ct_cold}.0f + (${ct_warm}.0f - ${ct_cold}.0f) * now);
+            if (x == value_now) return;
+            // A change from the device: 0 is the coldest white here, 1 the warmest.
+            float part = (x - ${ct_cold}.0f) / (${ct_warm}.0f - ${ct_cold}.0f);
+            part = std::min(1.0f, std::max(0.0f, part));
+            auto call = id(strip).make_call();
+            call.set_color_temperature(cold + (warm - cold) * part);
+            call.perform();
+
+# ESPHome's own Tuya light (platform: tuya) sends the brightness to datapoint
+# 22 as it is. It has a gamma_correct option, but its handler for values
+# coming back from U3 does not undo the curve (ESPHome 2026.10.2), and U3
+# repeats every value. So the light here is a plain colour temperature light,
+# and these outputs convert in both directions with one formula each:
+# datapoint 22 = 10 + 990 * brightness ^ curve, and datapoint 23 runs evenly
+# from ct_cold to ct_warm.
+#
+# U3 fades by itself, so a transition (Home Assistant's "transition: 2", for
+# example) is sent as its end values only, once, when it starts. ESPHome would
+# otherwise send every step of the fade, about 40 a second. On the workbench
+# light, a C01W with the same code, a fade to off left U3 at its lowest level,
+# which came back later as 1 % (2026-11-30). sent_level and sent_ct remember
+# what U3 was last told, so each change goes out once.
+globals:
+  - id: sent_level
+    type: int
+    # -1: nothing sent since boot. 0: off. Otherwise datapoint 22.
+    initial_value: "-1"
+  - id: sent_ct
+    type: int
+    # -1: nothing sent since boot. Otherwise datapoint 23.
+    initial_value: "-1"
+
+output:
+  - platform: template
+    id: dimmer_level
+    type: float
+    write_action:
+      - lambda: |-
+          float target = state;
+          if (id(strip).is_transitioning()) {
+            // The values the transition ends at.
+            const auto &end = id(strip).remote_values;
+            target = end.get_state() * end.get_brightness();
+          }
+          int level = target <= 0.0f
+              ? 0
+              : 10 + (int) lroundf(990.0f * powf(target, ${curve}f));
+          if (level == id(sent_level)) return;
+          id(sent_level) = level;
+          if (level == 0) {
+            id(dimmer_link).set_boolean_datapoint_value(20, false);
+            return;
+          }
+          id(dimmer_link).set_integer_datapoint_value(22, level);
+          id(dimmer_link).set_boolean_datapoint_value(20, true);
+  - platform: template
+    id: white_balance
+    type: float
+    write_action:
+      - lambda: |-
+          // state: 0 is the coldest white, 1 the warmest. ESPHome writes this
+          // output before the brightness, so on switch-on U3 gets the colour
+          // first. While the light is off, or fading to off, nothing is sent,
+          // so U3 keeps its own value until switch-on.
+          float target = state;
+          bool on = id(strip).current_values.is_on();
+          if (id(strip).is_transitioning()) {
+            // The colour temperature the transition ends at.
+            const auto &end = id(strip).remote_values;
+            auto traits = id(strip).get_traits();
+            const float cold = traits.get_min_mireds(), warm = traits.get_max_mireds();
+            target = (end.get_color_temperature() - cold) / (warm - cold);
+            on = end.is_on();
+          }
+          if (!on) return;
+          int value = (int) lroundf(${ct_cold}.0f + (${ct_warm}.0f - ${ct_cold}.0f) * target);
+          if (value == id(sent_ct)) return;
+          id(sent_ct) = value;
+          id(dimmer_link).set_integer_datapoint_value(23, value);
+
+light:
+  - platform: color_temperature
+    id: strip
+    # No name of its own: the light takes the device's name.
+    name: None
+    color_temperature: white_balance
+    brightness: dimmer_level
+    cold_white_color_temperature: 6500 K
+    warm_white_color_temperature: 2700 K
+    # The curve is applied in the output above, not here.
+    gamma_correct: 1.0
+    # U3 fades by itself; one command per change is enough. A transition
+    # asked for by a call is sent as its end values (see the outputs above).
+    default_transition_length: 0s
+
+sensor:
+  - platform: wifi_signal
+    name: "WiFi Signal"
+    update_interval: 60s

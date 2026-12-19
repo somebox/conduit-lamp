@@ -35,5 +35,9 @@ see README.md for the parts and the design.
   must render without warnings and every fit check must pass.
 - Modules that other files call take the diffuser type as a parameter;
   `-D` settings only reach the file OpenSCAD was started with.
-- The controller's ESPHome config lives in the Home Assistant ESPHome
-  builder (`c02w-dual-white.yaml`), not in this repo.
+- `esphome/c02w-dual-white.yaml` is a copy of the controller's config in
+  the Home Assistant ESPHome builder, with the API key moved to
+  `!secret api_encryption_key` and without the `area:` line. When the
+  builder's copy changes, copy it here again the same way. `secrets.yaml`
+  and `.esphome/` are git-ignored; `secrets.example.yaml` names the
+  secrets.

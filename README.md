@@ -66,7 +66,7 @@ trunking. They are made to print without supports.
 | Trunking | OBO WDK 40060 RW (article 6191134): 60 × 40 mm, PVC, RAL 9010, rated −5 to +60 °C. 1750 mm in this lamp. OBO's own end cap (WDK/HE 40060 RW, article 6193226) only fits the bare 60 × 40 rectangle, not over a diffuser. |
 | Bar | Aluminium flat bar, 30 × 2 mm. Bars come in 1 m, so one run is 1 m + 60 cm, with the joint stand across the join. |
 | LED strips | Three pieces of 12 V dual-white strip, about 160 cm each, cut from one 5 m reel. |
-| Controller | BTF-LIGHTING C02W (7.5 A per channel, 180 W at 12 V), flashed with ESPHome. Its config is not in this repo. |
+| Controller | BTF-LIGHTING C02W (7.5 A per channel, 180 W at 12 V), flashed with ESPHome (see [Controller](#controller)). |
 | Power | 12 V supply outside the lamp, plugged into the controller. |
 | Adhesive | Construction adhesive whose label lists both plastics and concrete, for the hanger plates (see [Ceiling mounts](#ceiling-mounts)). |
 
@@ -91,6 +91,69 @@ trunking. They are made to print without supports.
    the latch) onto the lamp and slide it to lock. Then glue the plates to
    the ceiling, using the lamp as the jig (see
    [Ceiling mounts](#ceiling-mounts)).
+
+## Controller
+
+The controller is a BTF-LIGHTING C02W (board `LM-C02-PCB074 V1.0`) running
+ESPHome. Its config is
+[esphome/c02w-dual-white.yaml](esphome/c02w-dual-white.yaml), and it shows
+in Home Assistant as one colour temperature light. Copy
+[esphome/secrets.example.yaml](esphome/secrets.example.yaml) to
+`esphome/secrets.yaml` and fill it in before building.
+
+- **Two chips.** The Wi-Fi module is a Tuya T1-U-HL (Beken BK7238), so
+  ESPHome runs on its `bk72xx` platform with `board: t1-u`. A second chip on
+  the board, `U3`, drives the MOSFETs and reads the button and the remote.
+  The module only sends it commands, over the Tuya serial protocol
+  (TuyaMCU) on UART1 at 115200 baud: datapoint 20 is on/off, 22 the
+  brightness (10 to 1000) and 23 the colour temperature (0 warm, 1000
+  cold).
+- **Brightness curve.** `U3` sets the LED power in proportion to datapoint
+  22, so the upper half of the slider would look nearly the same. The config
+  sends 10 + 990 × brightness^2.8 instead, and converts values that come
+  back from `U3` the other way.
+- **Fades.** `U3` fades by itself, so a transition is sent once, as its end
+  values, not as a command for every step.
+- **Colour temperature.** 2700 K to 6500 K is an assumption about the
+  strip. If the slider works the wrong way round, swap `ct_warm` and
+  `ct_cold` at the top of the config.
+- **After a power cut the light comes back off.**
+- **Not checked yet:** the button and the remote, the brightness curve by
+  eye, and the strip's real colour temperatures.
+
+To flash it the first time (later updates go over Wi-Fi with
+`esphome run esphome/c02w-dual-white.yaml --device <address>`):
+
+1. Open the case and keep the 12 V supply disconnected. The four `J1` pads
+   are next to the module, pad 1 is the square one: 1 RX1, 2 TX1, 3 3V3,
+   4 GND.
+2. Wire a USB-UART adapter: its TX to pad 1, RX to pad 2, GND to pad 4.
+   Feed pad 3 from something stronger than the adapter's own 3.3 V pin,
+   such as the 3V3 pin of a spare ESP32 board with the grounds joined. On
+   an adapter's 3.3 V pin, a read of the same module stopped after 4 KiB.
+3. Install `ltchiptool` (`uv tool install ltchiptool`). The chip enters
+   download mode when it restarts while the tool is calling it. Its reset
+   pin is not on `J1`, so pull the 3.3 V wire off and put it back while the
+   tool waits. It then stays in download mode until the next power cycle.
+4. Back up the stock firmware (2 MiB, about 200 s), then build and write
+   ESPHome:
+
+   ```bash
+   ltchiptool flash read bk7238 c02w-stock.bin -d /dev/cu.usbserial-XXXX -t 240
+   esphome compile esphome/c02w-dual-white.yaml
+   ltchiptool flash write esphome/.esphome/build/c02w-dual-white/.pioenvs/c02w-dual-white/firmware.uf2 -d /dev/cu.usbserial-XXXX -t 240
+   ```
+
+   Only the app area is written; Tuya's bootloader stays. Keep the backup to
+   yourself: it holds the device's keys and calibration. Writing it back has
+   not been tried.
+5. Take the adapter's TX wire off pad 1 afterwards. While it is on, `U3`
+   can't reach the module, and ESPHome's log repeats
+   `Initialization failed at init_state 0`.
+
+If the module doesn't answer at all, check the wiring first: with the stock
+firmware it sends `U3` a heartbeat about every 1.2 s, which shows on the
+adapter's RX. On this controller the cause was a wrong ground wire.
 
 ## Making the files
 

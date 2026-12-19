@@ -5,3 +5,7 @@ build/
 *.3mf.bak
 *.scad~
 .DS_Store
+
+# ESPHome: secrets and build files
+esphome/secrets.yaml
+esphome/.esphome/
